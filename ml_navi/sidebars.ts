@@ -4,9 +4,13 @@ import * as path from 'path';
 
 function buildSidebarCategories(dirName: string) {
   const dir = path.join(__dirname, 'docs', dirName);
+  const hasDocs = (name: string) =>
+    fs.readdirSync(path.join(dir, name)).some(file => /\.mdx?$/.test(file));
+
+  // 記事がまだないカテゴリは表示しない（空のカテゴリは Docusaurus がエラーにする）
   const subdirs = fs
     .readdirSync(dir)
-    .filter(name => fs.statSync(path.join(dir, name)).isDirectory())
+    .filter(name => fs.statSync(path.join(dir, name)).isDirectory() && hasDocs(name))
     .sort();
 
   return subdirs.map(subdir => ({
@@ -31,8 +35,11 @@ function buildSidebar(dirName: string, label: string, introId: string) {
 }
 
 const sidebars: SidebarsConfig = {
-  classicalMlSidebar:  buildSidebar('classical-ml',  '古典的機械学習', 'classical-ml/intro'),
-  deepLearningSidebar: buildSidebar('deep-learning',  '深層学習・応用', 'deep-learning/intro'),
+  basicsSidebar: buildSidebar('basics', '基礎', 'basics/intro'),
+  mlMethodsSidebar: buildSidebar('ml-methods', '機械学習の手法', 'ml-methods/intro'),
+  deepLearningSidebar: buildSidebar('deep-learning', '深層学習', 'deep-learning/intro'),
+  applicationsSidebar: buildSidebar('applications', '応用分野', 'applications/intro'),
+  developmentSidebar: buildSidebar('development', 'モデル開発・運用', 'development/intro'),
 };
 
 export default sidebars;

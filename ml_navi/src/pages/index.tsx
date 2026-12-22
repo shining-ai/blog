@@ -16,16 +16,34 @@ type Section = {
 
 const SECTIONS: Section[] = [
   {
-    title: '古典的機械学習',
-    path: '/docs/classical-ml/intro',
-    description: 'イントロ・数学基礎・データ前処理・モデル評価・教師あり学習・教師なし学習を体系的に解説',
-    categories: ['イントロダクション', '数学的基礎', 'データ前処理', 'モデル評価', '教師あり学習', '教師なし学習'],
+    title: '基礎',
+    path: '/docs/basics/intro',
+    description: '機械学習を学ぶ前に押さえておきたい、全体像・数学・Python ライブラリを解説します。',
+    categories: ['イントロダクション', '数学', 'Pythonライブラリ'],
   },
   {
-    title: '深層学習・応用',
+    title: '機械学習の手法',
+    path: '/docs/ml-methods/intro',
+    description: 'データからどう学習するかという枠組みごとに、代表的な手法を解説します。',
+    categories: ['教師あり学習', '教師なし学習', '強化学習'],
+  },
+  {
+    title: '深層学習',
     path: '/docs/deep-learning/intro',
-    description: 'ニューラルネット・CNN・Transformer・NLP・強化学習・MLOpsまで深層学習と実践を解説',
-    categories: ['ニューラルネット基礎', 'CNN・画像', 'Transformer・NLP', '強化学習', 'MLOps'],
+    description: 'ニューラルネットワークの基礎から、モデルアーキテクチャ・学習戦略・生成モデルまでを解説します。',
+    categories: ['ニューラルネットワークの基礎', 'モデルアーキテクチャ', '学習戦略', '生成モデル'],
+  },
+  {
+    title: '応用分野',
+    path: '/docs/applications/intro',
+    description: '画像・言語・時系列・推薦の各分野で、機械学習をどう使うかを解説します。',
+    categories: ['画像解析', '自然言語処理', '時系列分析', '推薦システム'],
+  },
+  {
+    title: 'モデル開発・運用',
+    path: '/docs/development/intro',
+    description: 'データ準備からモデルの評価、本番運用まで、モデルを作って使い続けるための工程を解説します。',
+    categories: ['データ準備', 'モデル選択・評価', '運用・自動化（MLOps）'],
   },
 ];
 

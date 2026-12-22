@@ -58,8 +58,11 @@ const config: Config = {
         src: 'img/ml_navi_logo.png',
       },
       items: [
-        { type: 'docSidebar', sidebarId: 'classicalMlSidebar', label: '古典的機械学習', position: 'left' },
-        { type: 'docSidebar', sidebarId: 'deepLearningSidebar', label: '深層学習・応用', position: 'left' },
+        { type: 'docSidebar', sidebarId: 'basicsSidebar', label: '基礎', position: 'left' },
+        { type: 'docSidebar', sidebarId: 'mlMethodsSidebar', label: '機械学習の手法', position: 'left' },
+        { type: 'docSidebar', sidebarId: 'deepLearningSidebar', label: '深層学習', position: 'left' },
+        { type: 'docSidebar', sidebarId: 'applicationsSidebar', label: '応用分野', position: 'left' },
+        { type: 'docSidebar', sidebarId: 'developmentSidebar', label: 'モデル開発・運用', position: 'left' },
       ],
     },
     footer: {
