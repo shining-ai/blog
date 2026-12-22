@@ -488,7 +488,7 @@ def set_alpha(shape, alpha):
 
 
 def slide_venn(prs):
-    s = new_slide(prs, "パターン16: ベン図（集合の重なり）")
+    s = new_slide(prs, "パターン15: ベン図（集合の重なり）")
     summary(s, "ここに1行で要点を書く。例: 両方の性質を持つものだけが条件を満たす")
     d = AREA_H - 3.0
     off = d * 0.32
@@ -1054,7 +1054,7 @@ def d_graph(prs):
 
 
 def d_venn(prs):
-    s = detail_slide(prs, 16, "ベン図（3集合・7領域）",
+    s = detail_slide(prs, 15, "ベン図（3集合・7領域）",
                      "ここに1行で要点を書く。例: 3つのスキルが重なる人材は少ない")
     d = 14.0
     r = d / 2
@@ -1095,7 +1095,7 @@ def d_venn(prs):
 
 
 def d_funnel(prs):
-    s = detail_slide(prs, 18, "ファネル（6段・件数と理由つき）",
+    s = detail_slide(prs, 16, "ファネル（6段・件数と理由つき）",
                      "ここに1行で要点を書く。例: 前処理で半分以上のデータが除外される")
     steps = [("収集", 10000, "-"), ("形式チェック", 9200, "壊れたファイル"),
              ("欠損除去", 8000, "必須項目が空"), ("重複除去", 6500, "同じIDが複数"),
@@ -1233,7 +1233,7 @@ def hbar_chart(s, x, y, w, h, data, unit="", hl=0, fmt="{:,}"):
 
 
 def p_drilldown(prs):
-    s = new_slide(prs, "実践パターン4: 結果 → 原因（グラフ入りカードをつなぐ）")
+    s = new_slide(prs, "実践パターン2: 結果 → 原因（グラフ入りカードをつなぐ）")
     summary(s, "API が遅い原因を、遅い入口 → 時間の内訳 → クエリの中身の順に絞り込む")
     cy = conclusion(s, "遅さの主因は /search の全件走査。検索条件の列にインデックスを"
                        "追加すれば大きく改善できる見込み")
@@ -1358,7 +1358,7 @@ def lineage(s, years, lanes, nodes, edges, hl=(), top=None, bottom=None):
 
 
 def p_lineage(prs):
-    s = new_slide(prs, "実践パターン5: 系統図（技術の分岐と合流）")
+    s = new_slide(prs, "実践パターン3: 系統図（技術の分岐と合流）")
     summary(s, "物体検出は Two-stage と One-stage に分かれて発展し、"
                "2020年に Transformer と合流して DETR が生まれた")
     lineage(
