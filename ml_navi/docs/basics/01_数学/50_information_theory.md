@@ -1,3 +1,7 @@
+---
+draft: true
+---
+
 import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 # 情報理論の基礎

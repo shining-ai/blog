@@ -1,3 +1,7 @@
+---
+draft: true
+---
+
 import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 # GAN（敵対的生成ネットワーク）

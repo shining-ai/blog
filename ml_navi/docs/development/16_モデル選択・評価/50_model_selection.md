@@ -1,3 +1,7 @@
+---
+draft: true
+---
+
 import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 # モデル選択の考え方

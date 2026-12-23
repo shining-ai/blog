@@ -1,3 +1,7 @@
+---
+draft: true
+---
+
 import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 # 主成分分析（PCA）

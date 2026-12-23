@@ -1,3 +1,7 @@
+---
+draft: true
+---
+
 import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 # VAE（変分オートエンコーダ）

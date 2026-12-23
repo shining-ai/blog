@@ -39,6 +39,18 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
+          // 未公開（draft: true）の記事に印を付ける。draft は本番に含まれないため、開発サーバーでのみ見える
+          sidebarItemsGenerator: async ({ defaultSidebarItemsGenerator, ...args }) => {
+            const drafts = new Map(
+              args.docs.filter(doc => doc.frontMatter.draft === true).map(doc => [doc.id, doc.title]),
+            );
+            const items = await defaultSidebarItemsGenerator(args);
+            return items.map(item =>
+              item.type === 'doc' && drafts.has(item.id)
+                ? { ...item, label: `【未公開】${drafts.get(item.id)}` }
+                : item,
+            );
+          },
           remarkPlugins: [remarkMath],
           rehypePlugins: [rehypeKatex],
         },

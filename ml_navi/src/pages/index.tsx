@@ -59,13 +59,7 @@ const SISTER_SITES: SisterSite[] = [
     title: 'アルゴリズム',
     subtitle: 'Algorithm Navi',
     description: 'アルゴリズムとデータ構造を体系的に学べるサイト',
-    url: '#',
-  },
-  {
-    title: 'システム',
-    subtitle: 'System Navi',
-    description: 'コンピュータアーキテクチャからOSまで低レイヤを体系的に学べるサイト',
-    url: '#',
+    url: 'https://algorithm.nisshingeppo.com',
   },
 ];
 
@@ -102,6 +96,7 @@ export default function Home(): ReactNode {
           <div className="container">
             <p className={styles.siteTitle}>{siteConfig.title}</p>
             <p className={styles.siteSubtitle}>{siteConfig.tagline}</p>
+            <p className={styles.siteSubtitle}>記事は順次公開しています。</p>
           </div>
         </div>
 

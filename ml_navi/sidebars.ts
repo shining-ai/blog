@@ -2,12 +2,20 @@ import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
 import * as fs from 'fs';
 import * as path from 'path';
 
+// draft: true の記事は本番ビルドに含まれない（開発サーバーでは表示される）
+function isVisible(file: string) {
+  if (!/\.mdx?$/.test(file)) return false;
+  if (process.env.NODE_ENV !== 'production') return true;
+  const frontMatter = fs.readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+  return !/^draft: *true *$/m.test(frontMatter);
+}
+
 function buildSidebarCategories(dirName: string) {
   const dir = path.join(__dirname, 'docs', dirName);
   const hasDocs = (name: string) =>
-    fs.readdirSync(path.join(dir, name)).some(file => /\.mdx?$/.test(file));
+    fs.readdirSync(path.join(dir, name)).some(file => isVisible(path.join(dir, name, file)));
 
-  // 記事がまだないカテゴリは表示しない（空のカテゴリは Docusaurus がエラーにする）
+  // 表示できる記事がないカテゴリは出さない（空のカテゴリは Docusaurus がエラーにする）
   const subdirs = fs
     .readdirSync(dir)
     .filter(name => fs.statSync(path.join(dir, name)).isDirectory() && hasDocs(name))

@@ -35,3 +35,18 @@ document風のブログ環境の構築
 | 3011 | cloud_navi | クラウドナビ |
 | 3012 | security_navi | セキュリティナビ |
 | 3013 | graphics_navi | グラフィックスナビ |
+
+## 記事の公開（ml_navi）
+先頭に `draft: true` がある記事は、本番サイトに出ない。開発サーバーでは「【未公開】」付きで表示される
+1. 開発サーバーで記事を確認する
+2. 記事の先頭の `draft: true` を `draft: false` に変える
+3. コミットして `main` にプッシュする
+
+公開済みの記事を確認する
+```
+ grep -rl '^draft: false' ml_navi/docs
+```
+未公開の記事数を確認する
+```
+ grep -rl '^draft: true' ml_navi/docs | wc -l
+```
