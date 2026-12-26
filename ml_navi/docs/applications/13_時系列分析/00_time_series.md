@@ -18,8 +18,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | 深層学習 | LSTM / Transformer | 長期依存関係の学習に強い |
 | 基盤モデル | TimesFM / Chronos | 事前学習済み汎用時系列モデル |
 
----
-
 ## 時系列データの構成要素
 
 時系列は以下の要素に分解して分析する。
@@ -61,8 +59,6 @@ plt.tight_layout()
 plt.savefig("decomposition.png", dpi=120)
 ```
 
----
-
 ## ARIMA モデル
 
 ARIMA（AutoRegressive Integrated Moving Average）は古典的な時系列予測の標準手法。
@@ -99,8 +95,6 @@ mae = mean_absolute_error(test, forecast)
 rmse = mean_squared_error(test, forecast, squared=False)
 print(f"MAE: {mae:.2f}  RMSE: {rmse:.2f}")
 ```
-
----
 
 ## Prophet
 
@@ -141,8 +135,6 @@ print(forecast_p[["ds", "yhat", "yhat_lower", "yhat_upper"]].tail(12))
 # 成分プロット
 fig = m.plot_components(forecast_p)
 ```
-
----
 
 ## 特徴量エンジニアリング（ラグ特徴・ローリング統計）
 
@@ -203,8 +195,6 @@ for fold, (tr_idx, val_idx) in enumerate(tscv.split(X)):
 print(f"平均 MAE: {np.mean(scores):.2f}")
 ```
 
----
-
 ## 時系列用 Transformer（簡易実装）
 
 ```python
@@ -240,8 +230,6 @@ output = model(dummy)
 print(output.shape)  # torch.Size([8, 6])
 ```
 
----
-
 ## 使用場面
 
 - 小売・EC での需要予測・在庫最適化
@@ -249,8 +237,6 @@ print(output.shape)  # torch.Size([8, 6])
 - 金融市場の価格予測・ボラティリティ推定
 - IoT センサーデータの異常検知
 - Web トラフィック・KPI のトレンド予測
-
----
 
 ## 参考文献
 

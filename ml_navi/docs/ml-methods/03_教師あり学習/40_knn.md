@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > k最近傍法（k-Nearest Neighbors, k-NN）とは、新しいデータ点について予測を行う際、訓練データの中から最も距離の近い $k$ 個の点を探し、その多数決（分類）または平均（回帰）を出力する、インスタンスベースの学習アルゴリズムである。明示的なモデルパラメータをもたず、訓練データ自体がモデルとなる「怠惰学習（lazy learning）」の代表例である。
 
----
-
 ## アルゴリズムの手順
 
 1. 訓練データを全て保持する
@@ -19,8 +17,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 3. 距離が小さい順に $k$ 個の点を選択する
 4. 分類：$k$ 個のラベルの多数決を予測クラスとする
 5. 回帰：$k$ 個の目的変数の平均（または重み付き平均）を予測値とする
-
----
 
 ## 距離指標
 
@@ -32,8 +28,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | ミンコフスキー距離 | $\left(\sum_j |x_j - x'_j|^p\right)^{1/p}$ | 一般化形式 |
 | コサイン類似度 | $1 - \frac{\mathbf{x} \cdot \mathbf{x}'}{\|\mathbf{x}\|\|\mathbf{x}'\|}$ | テキスト・高次元 |
 
----
-
 ## パラメータ k の選び方
 
 | $k$ が小さい | $k$ が大きい |
@@ -44,8 +38,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | 過学習しやすい | 過少学習しやすい |
 
 一般的には $k = \sqrt{n}$ （$n$：訓練データ数）が初期値として使われることが多い。交差検証によるチューニングが推奨。
-
----
 
 ## Python実装
 
@@ -214,8 +206,6 @@ for algorithm in ["ball_tree", "kd_tree", "brute"]:
     print(f"{algorithm:12s}: fit={t_fit*1000:.2f}ms, predict={t_pred*1000:.2f}ms")
 ```
 
----
-
 ## 計算量
 
 | フェーズ | Brute Force | KD木 | Ball木 |
@@ -227,16 +217,12 @@ for algorithm in ["ball_tree", "kd_tree", "brute"]:
 - **$p < 20$**：KD木が効果的
 - **$p \geq 20$**：次元の呪いにより Brute Force と変わらなくなる
 
----
-
 ## 次元の呪い
 
 高次元空間では、全ての点が互いに等距離になる傾向があり（距離の集中）、近傍の概念が崩壊する。
 
 - 10次元球の体積は同じ半径の正方形（超立方体）の約0.2%しかない
 - **対策**：PCAや特徴選択で次元を削減してからk-NNを適用する
-
----
 
 ## 特徴量スケールの重要性
 
@@ -257,8 +243,6 @@ pipeline = Pipeline([
 ])
 ```
 
----
-
 ## 使用場面
 
 | シーン | 理由 |
@@ -268,8 +252,6 @@ pipeline = Pipeline([
 | レコメンデーション（協調フィルタリング） | ユーザー間・アイテム間の類似度に基づく推薦 |
 | 画像認識（初期モデル） | ピクセル空間での類似度が有効な場合 |
 | 欠損値補完 | 近傍の平均で補完するKNN Imputer |
-
----
 
 ## 参考文献
 

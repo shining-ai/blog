@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > ブースティング（Boosting）とは、複数の弱学習器（精度がランダム予測より少し良い程度のモデル）を**逐次的に**学習し、前の学習器が間違えたサンプルを重視しながら次の学習器を訓練することで、強力な予測モデルを構築するアンサンブル手法である。バギングが並列処理で分散を減らすのに対し、ブースティングは逐次処理でバイアスを減らすアプローチをとる。
 
----
-
 ## バギングとブースティングの比較
 
 | 観点 | バギング（ランダムフォレスト） | ブースティング |
@@ -21,8 +19,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | 過学習のリスク | 低い | 高め（早期停止が重要） |
 | 異常値の影響 | 小 | 大（重みが付くため） |
 | 代表的手法 | Random Forest | AdaBoost, GBDT |
-
----
 
 ## AdaBoost
 
@@ -36,8 +32,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 4. サンプル重みを更新：正解 → 小さく、誤分類 → 大きく
 5. 最終予測：$F(\mathbf{x}) = \text{sign}\left(\sum_t \alpha_t h_t(\mathbf{x})\right)$
 
----
-
 ## Gradient Boosting（勾配ブースティング）
 
 前の学習器の残差（予測誤差）を次の学習器が学習するフレームワーク。損失関数の**負の勾配**を擬似残差として利用する。
@@ -49,8 +43,6 @@ $$
 - $\nu$：学習率（縮小係数）
 - $h_m$：$m$ 番目の弱学習器（通常は浅い決定木）
 - 擬似残差：$r_{im} = -\left[\frac{\partial \mathcal{L}(y_i, F(\mathbf{x}_i))}{\partial F(\mathbf{x}_i)}\right]_{F=F_{m-1}}$
-
----
 
 ## Python実装
 
@@ -235,8 +227,6 @@ plt.savefig("boosting_feature_importance.png", dpi=120)
 plt.show()
 ```
 
----
-
 ## 損失関数の選択（GBDT）
 
 | 問題 | 損失関数 | 特徴 |
@@ -246,8 +236,6 @@ plt.show()
 | 回帰（通常） | `squared_error` | MSEを最小化 |
 | 回帰（外れ値に強く） | `absolute_error` | MAEを最小化 |
 | 回帰（分位点） | `quantile` | 分位点回帰 |
-
----
 
 ## 主要ハイパーパラメータ
 
@@ -259,8 +247,6 @@ plt.show()
 | `subsample` | 各木で使うデータの割合 | 0.5〜0.8（確率的GB） |
 | `min_samples_leaf` | 葉の最小サンプル数 | 5〜50 |
 
----
-
 ## 使用場面
 
 | シーン | 理由 |
@@ -269,8 +255,6 @@ plt.show()
 | 不均衡データの分類 | 誤分類サンプルに注目する仕組みが有効 |
 | 高精度が求められる回帰 | Random Forestより精度が高いことが多い |
 | 少量データでの精度向上 | バイアスを段階的に削減できる |
-
----
 
 ## 参考文献
 

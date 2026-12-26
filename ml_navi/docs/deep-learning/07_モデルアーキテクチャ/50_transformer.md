@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > Transformer とは、RNN や CNN を一切使わず、**Self-Attention 機構のみで系列データを処理する**アーキテクチャである。並列計算が可能で長距離依存を直接捉えられるため、自然言語処理のみならず画像・音声・科学計算など広範な分野で標準的なアーキテクチャとなっている。
 
----
-
 ## 全体アーキテクチャ
 
 ```
@@ -48,8 +46,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
   出力トークン列
 ```
 
----
-
 ## Self-Attention（自己注意機構）
 
 Self-Attention は系列内の各トークンが他の全トークンとの関係を直接計算することで、長距離依存を効率よく捉える。
@@ -77,8 +73,6 @@ Attention(Q, K, V) = softmax(Q × K^T / √d_k) × V
 計算量: O(n^2 × d_k)（n はシーケンス長）
 ```
 
----
-
 ## Multi-Head Attention
 
 複数の Attention ヘッドを並列に実行し、異なる「注目パターン」を同時に学習する。
@@ -100,8 +94,6 @@ head_i = Attention(Q × W_Q^i, K × W_K^i, V × W_V^i)
 | Head 3 | 意味的類似性 |
 | Head h | その他の関係パターン |
 
----
-
 ## Positional Encoding
 
 Transformer は順序を持たないため、位置情報を埋め込みに加算する。
@@ -120,8 +112,6 @@ i:   次元のインデックス（0, 1, ..., d_model/2 - 1）
 - 任意の長さの系列に対応可能
 ```
 
----
-
 ## Add & Norm（残差接続と層正規化）
 
 ```
@@ -136,8 +126,6 @@ Layer Normalization:
   系列長が可変でも安定して機能する
 ```
 
----
-
 ## Feed Forward Network (FFN)
 
 各トークンに独立して適用される 2 層の全結合層。
@@ -149,8 +137,6 @@ FFN(x) = max(0, x × W_1 + b_1) × W_2 + b_2
   入力次元: d_model（例: 512）
   中間次元: d_ff（例: 2048、d_model × 4）
 ```
-
----
 
 ## PyTorch による実装
 
@@ -315,8 +301,6 @@ print(f"入力: {x.shape}")    # [4, 64]
 print(f"出力: {out.shape}")  # [4, 64, 512]
 ```
 
----
-
 ## 計算量の比較
 
 | モデル | 系列長 n に対する計算量 | 長距離依存の最大経路長 |
@@ -327,8 +311,6 @@ print(f"出力: {out.shape}")  # [4, 64, 512]
 
 Transformer は計算量は大きいが、**任意の 2 トークン間を 1 ステップで接続できる**点が優れている。
 
----
-
 ## 使用場面
 
 - **自然言語処理**: BERT、GPT、T5 などの基盤モデル
@@ -336,8 +318,6 @@ Transformer は計算量は大きいが、**任意の 2 トークン間を 1 ス
 - **音声処理**: Whisper、Wav2Vec2
 - **タンパク質構造予測**: AlphaFold2
 - **強化学習**: Decision Transformer
-
----
 
 ## 参考文献
 

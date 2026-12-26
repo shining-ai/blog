@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > GAN（Generative Adversarial Network：敵対的生成ネットワーク）とは、**Generator（生成器）と Discriminator（識別器）の 2 つのネットワークを競わせること**で、リアルなデータを生成できるモデルを学習するフレームワークである。生成器は本物に見せかけた偽データを生成し、識別器は本物と偽物を見分けようとする。この競争によって双方が強化される。
 
----
-
 ## Generator と Discriminator の役割
 
 ```
@@ -29,8 +27,6 @@ Discriminator（D）:
   G が完璧になると D(G(z)) = 0.5（識別できない）
 ```
 
----
-
 ## Minimax 損失関数
 
 ```
@@ -47,8 +43,6 @@ Generator の学習（G を最小化）:
     -log(D(G(z))) の最小化を使う（Non-saturating loss）
     理由: 学習初期に勾配が消失しやすいため
 ```
-
----
 
 ## 学習の不安定性と課題
 
@@ -69,8 +63,6 @@ Mode Collapse が起きた場合:
   ○○○  ○○○  ○○○  ○○○  ← 1種類しか生成しない
 ```
 
----
-
 ## DCGAN（Deep Convolutional GAN）
 
 DCGAN は畳み込みを活用した GAN で、安定した学習のためのアーキテクチャガイドラインを提案した。
@@ -82,8 +74,6 @@ DCGAN は畳み込みを活用した GAN で、安定した学習のためのア
 | 全結合層を使わず完全畳み込み構造にする |
 | G の活性化関数: ReLU（出力層のみ tanh） |
 | D の活性化関数: LeakyReLU |
-
----
 
 ## Wasserstein GAN（WGAN）
 
@@ -101,8 +91,6 @@ D が 1-Lipschitz 連続の制約を満たす条件:
   - 学習が安定し Mode Collapse が起きにくい
   - Wasserstein 距離は学習の進捗を示す良い指標になる
 ```
-
----
 
 ## PyTorch による実装
 
@@ -290,8 +278,6 @@ def gradient_penalty(discriminator, real: torch.Tensor,
 # loss_D = -mean(D(real)) + mean(D(fake)) + lambda_gp * gradient_penalty(...)
 ```
 
----
-
 ## GAN の主要バリアント
 
 | モデル | 特徴 |
@@ -303,8 +289,6 @@ def gradient_penalty(discriminator, real: torch.Tensor,
 | BigGAN | 大規模クラス条件付き高品質生成 |
 | WGAN-GP | 勾配ペナルティで安定学習 |
 
----
-
 ## 使用場面
 
 - **画像生成**: 顔・風景・アート画像の生成
@@ -312,8 +296,6 @@ def gradient_penalty(discriminator, real: torch.Tensor,
 - **ドメイン変換**: CycleGAN による馬→シマウマ変換
 - **超解像**: 低解像度→高解像度変換（ESRGAN）
 - **異常検知**: 正常データの分布を学習し異常を検知
-
----
 
 ## 参考文献
 

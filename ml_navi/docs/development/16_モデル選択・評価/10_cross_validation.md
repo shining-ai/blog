@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > **交差検証（Cross-Validation, CV）** とは、データを複数の部分集合（フォールド）に分割し、フォールドを順番に検証セットとして使いながら残りで訓練することを繰り返す評価手法である。全サンプルが一度は検証セットになるため、ホールドアウト法に比べてモデル性能の推定が安定する。
 
----
-
 ## K-Fold 交差検証
 
 ```python
@@ -87,8 +85,6 @@ print(f"  95% CI: [{scores.mean() - 1.96*scores.std():.4f}, "
       f"{scores.mean() + 1.96*scores.std():.4f}]")
 ```
 
----
-
 ## 層化 K-Fold（Stratified K-Fold）
 
 各フォールドでクラス比率が元のデータと一致するよう保証する。不均衡データで特に重要。
@@ -108,8 +104,6 @@ for fold, (train_idx, val_idx) in enumerate(skf.split(X, y)):
     print(f"  Fold {fold+1}: 検証セットの陽性率 = {pos_ratio:.3f}")
 ```
 
----
-
 ## 繰り返し交差検証（Repeated CV）
 
 KFold を複数回繰り返し、乱数の影響を平均化する。
@@ -123,8 +117,6 @@ print(f"  平均 AUC: {scores_rskf.mean():.4f}")
 print(f"  標準偏差: {scores_rskf.std():.4f}")
 print(f"  推定の安定性: std比較 KFold={scores_skf.std():.4f} vs Repeated={scores_rskf.std():.4f}")
 ```
-
----
 
 ## Leave-One-Out CV（LOO-CV）
 
@@ -149,8 +141,6 @@ print(f"  各評価のスコアは 0 or 1 の二値（1サンプルのみ検証�
 | Stratified K-Fold | k | 中程度 | 分類タスク全般 |
 | LOO-CV | n | 高 | データが極端に少ない場合 |
 | Repeated CV | k × 繰り返し数 | 高 | 評価の安定性が重要な場合 |
-
----
 
 ## cross_validate による詳細な評価
 
@@ -185,8 +175,6 @@ print(f"\n  ギャップ (過学習の指標):")
 print(f"  AUC ギャップ: {cv_results['train_AUC'].mean() - cv_results['test_AUC'].mean():.4f}")
 ```
 
----
-
 ## 時系列データでの交差検証
 
 時系列では「未来のデータが過去の学習に使われない」ことを保証する必要がある。
@@ -210,8 +198,6 @@ print("\n各フォールドのサンプル数:")
 for fold, (tr_idx, val_idx) in enumerate(tscv.split(X_ts)):
     print(f"  Fold {fold+1}: 訓練={len(tr_idx)}, 検証={len(val_idx)}")
 ```
-
----
 
 ## k の選び方
 
@@ -246,8 +232,6 @@ compare_k_values(X, y)
 | 1000〜10000 | k=5 |
 | > 10000 | k=3〜5（計算コスト削減） |
 
----
-
 ## ネスト交差検証（Nested CV）
 
 ハイパーパラメータチューニングと性能評価を分離し、過楽観的な評価を防ぐ。
@@ -279,16 +263,12 @@ for fold, (train_idx, test_idx) in enumerate(outer_cv.split(X, y)):
 print(f"\nNested CV 平均 AUC: {np.mean(nested_scores):.4f} ± {np.std(nested_scores):.4f}")
 ```
 
----
-
 ## 使用場面
 
 - **モデル選択**: 複数のモデルを比較するとき、単一の train/test 分割より信頼性が高い評価が得られる
 - **ハイパーパラメータチューニング**: GridSearch/RandomSearch のスコアとして CV を使う（ネスト CV を推奨）
 - **特徴量選択**: 特徴量の有無によるスコア変化を CV で安定的に比較する
 - **データが少ない場合**: LOO-CV または k=10 の Stratified CV で評価する
-
----
 
 ## 参考文献
 

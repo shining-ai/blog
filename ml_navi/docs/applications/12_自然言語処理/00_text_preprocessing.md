@@ -20,8 +20,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | ストップワード除去 | 意味を持たない頻出語の除去 | "the", "is", "a" を除去 |
 | 正規化 | 大文字小文字統一・記号除去・スペル修正 | "NLP!!" → "nlp" |
 
----
-
 ## トークン化（Tokenization）
 
 テキストを意味のある最小単位（トークン）に分割します。英語では空白区切りが基本ですが、日本語では形態素解析が必要です。
@@ -50,8 +48,6 @@ print("文トークン:", sent_tokens)
 simple_tokens = re.findall(r'\b\w+\b', text.lower())
 print("シンプルトークン:", simple_tokens)
 ```
-
----
 
 ## ステミング（Stemming）
 
@@ -85,8 +81,6 @@ Porter Stemmer:
   studies → studi
   better → better
 ```
-
----
 
 ## レンマタイゼーション（Lemmatization）
 
@@ -147,8 +141,6 @@ print(f"  入力: {sentence}")
 print(f"  出力: {lemmatize_sentence(sentence)}")
 ```
 
----
-
 ## ストップワード除去（Stop Word Removal）
 
 "the", "is", "and" などの意味的に薄い高頻度語を除去します。
@@ -174,8 +166,6 @@ print(f"\n除去されたトークン数: {len(tokens) - len(filtered_tokens)}")
 # 英語ストップワードの一部
 print("\n主なストップワード（先頭20語）:", sorted(list(stop_words))[:20])
 ```
-
----
 
 ## テキスト正規化（Text Normalization）
 
@@ -226,8 +216,6 @@ for text in examples:
     print(f"出力: {normalize_text(text)}")
     print()
 ```
-
----
 
 ## 完全な前処理パイプライン
 
@@ -325,8 +313,6 @@ for text in texts:
     print()
 ```
 
----
-
 ## 日本語テキスト前処理
 
 日本語は単語間にスペースがないため、形態素解析ライブラリが必要です。
@@ -358,8 +344,6 @@ for token in tokenizer.tokenize(text):
 print("形態素解析結果:", tokens)
 ```
 
----
-
 ## 使用場面
 
 | 用途 | 推奨する前処理 |
@@ -374,8 +358,6 @@ print("形態素解析結果:", tokens)
 - BERTなどの事前学習済みモデルでは過度な前処理は逆効果
 - ドメインによってストップワードリストをカスタマイズする
 - 日本語は形態素解析器の選択（MeCab/Janome/Sudachi）が品質を左右する
-
----
 
 ## 参考文献
 

@@ -18,8 +18,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | 通信帯域：大（データ） | 通信帯域：小（モデル更新） |
 | 規制対応が困難 | GDPR 等に対応しやすい |
 
----
-
 ## FL の主なシナリオ
 
 | シナリオ | 説明 | 例 |
@@ -27,8 +25,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | 横断的 FL（Horizontal FL）| 同一特徴量・異なるサンプル | 複数病院の患者データ |
 | 縦断的 FL（Vertical FL）| 異なる特徴量・同一サンプル | 銀行+EC サイトのユーザー情報 |
 | FL 転移学習 | 特徴空間が異なるクライアント間 | クロスドメイン推薦 |
-
----
 
 ## FedAvg アルゴリズム
 
@@ -150,8 +146,6 @@ global_model = simulate_federated_learning(
 print("FL 完了")
 ```
 
----
-
 ## Non-IID データの課題
 
 フェデレーテッドラーニングでは各クライアントのデータ分布が異なる（Non-IID）ことが多く、モデル性能を低下させる。
@@ -198,8 +192,6 @@ for client_id, idxs in split.items():
     print(f"Client {client_id}: クラス分布 = "
           f"{dict(zip(unique.tolist(), counts.tolist()))}")
 ```
-
----
 
 ## 差分プライバシー（Differential Privacy）
 
@@ -260,8 +252,6 @@ class DPOptimizer:
     def zero_grad(self):
         self.optimizer.zero_grad()
 ```
-
----
 
 ## Flower（flwr）フレームワークの概要
 
@@ -328,8 +318,6 @@ class FlowerClient(fl.client.NumPyClient):
 print("Flower クライアント定義完了（実行には flwr サーバーが必要）")
 ```
 
----
-
 ## 使用場面
 
 - スマートフォン上のキーボード予測モデルの改善（Google Gboard）
@@ -337,8 +325,6 @@ print("Flower クライアント定義完了（実行には flwr サーバーが
 - 金融機関間での不正検知モデルの共同改善
 - 自動車の走行データを用いた運転支援 AI の更新
 - IoT デバイスのローカル推論モデルの継続的改善
-
----
 
 ## 参考文献
 

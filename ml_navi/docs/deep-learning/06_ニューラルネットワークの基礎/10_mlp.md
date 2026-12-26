@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > 多層パーセプトロン（MLP）は、入力層・1つ以上の隠れ層・出力層から構成され、各層がすべての前層のユニットと結合（全結合）したニューラルネットワークである。非線形活性化関数を組み合わせることで、任意の複雑な関数を近似できる。
 
----
-
 ## 隠れ層と順伝播の計算
 
 ### ネットワーク構造
@@ -111,8 +109,6 @@ print("出力（確率分布）:\n", output.round(3))
 print("予測クラス:", mlp.predict(X_dummy))
 ```
 
----
-
 ## ユニバーサル近似定理
 
 > **ユニバーサル近似定理（Universal Approximation Theorem）**: 1つの隠れ層を持つ MLP は、ユニットの数が十分に多ければ、コンパクトな集合上の任意の連続関数を任意の精度で近似できる。
@@ -125,8 +121,6 @@ print("予測クラス:", mlp.predict(X_dummy))
 | 必要条件 | 非線形な活性化関数を使用すること |
 | 実用上の含意 | 十分に広い MLP は複雑な関数を表現できる |
 | 実用上の限界 | 1層でも原理上は可能だが、深い構造の方が効率的 |
-
----
 
 ## PyTorch による MLP 実装
 
@@ -223,8 +217,6 @@ for epoch in range(1, 51):
               f"Train Acc: {train_acc:.3f} | Test Acc: {test_acc:.3f}")
 ```
 
----
-
 ## MLP の設計ガイドライン
 
 | 設計要素 | 推奨事項 |
@@ -235,8 +227,6 @@ for epoch in range(1, 51):
 | 正規化 | Batch Normalization または Layer Normalization |
 | 正則化 | Dropout（rate=0.2〜0.5）や Weight Decay |
 | 初期化 | Xavier（Sigmoid/Tanh 用）または He（ReLU 用） |
-
----
 
 ## 使用場面
 
@@ -249,8 +239,6 @@ for epoch in range(1, 51):
 | 推薦システム | ユーザー・アイテム埋め込みの結合 |
 
 MLP は構造化データ（テーブルデータ）に対して非常に強力であり、CNN や Transformer のサブコンポーネントとしても広く使用されている。データが構造的で特徴量として整形されている場合は、まず MLP を試すことが推奨される。
-
----
 
 ## 参考文献
 

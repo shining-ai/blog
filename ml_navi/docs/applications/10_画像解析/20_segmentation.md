@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > セグメンテーション（Segmentation）とは、画像中の**各ピクセルにラベルを割り当てる**タスクである。物体検出が Bounding Box で物体を囲むのに対し、セグメンテーションはピクセル単位で「何がどこにあるか」を判定するため、より精細な空間理解が可能になる。
 
----
-
 ## セグメンテーションの種類
 
 | 種類 | 説明 | 特徴 |
@@ -30,8 +28,6 @@ Instance:  人A=赤, 人B=緑（個人を区別, 背景はラベルなし）
 Panoptic:  人A=赤, 人B=緑, 建物=青（全ピクセルにラベル）
 ```
 
----
-
 ## 主要アーキテクチャ比較
 
 | モデル | 種類 | 主な特徴 |
@@ -41,8 +37,6 @@ Panoptic:  人A=赤, 人B=緑, 建物=青（全ピクセルにラベル）
 | DeepLab v3+ | Semantic | Atrous Convolution、ASPP |
 | Mask R-CNN | Instance | Faster R-CNN + Mask Head |
 | Panoptic FPN | Panoptic | FPN ベース統合モデル |
-
----
 
 ## FCN（Fully Convolutional Network）
 
@@ -63,8 +57,6 @@ CNN（畳み込みで特徴抽出 + 空間解像度の削減）
 ```
 
 **FCN の問題点:** Stride によるダウンサンプリングで細部情報が失われ、境界が不明瞭になる。これを解決するのが Skip Connection である。
-
----
 
 ## U-Net
 
@@ -92,8 +84,6 @@ U-Net は医療画像セグメンテーションのために開発されたア�
 ### Skip Connection の役割
 
 Skip Connection により、エンコーダで失われた**細かい空間情報**をデコーダに直接渡すことができる。これにより境界の精度が向上する。
-
----
 
 ## PyTorch による実装
 
@@ -270,8 +260,6 @@ with torch.no_grad():
     pred = output.argmax(dim=1)  # [1, 520, 520]
 ```
 
----
-
 ## Mask R-CNN（Instance Segmentation）
 
 Mask R-CNN は Faster R-CNN にマスク予測ヘッドを追加したモデルで、各検出物体に対してバイナリマスクを生成する。
@@ -304,8 +292,6 @@ scores = predictions[0]["scores"] # [N]
 binary_masks = (masks > 0.5).squeeze(1)  # [N, H, W]
 ```
 
----
-
 ## 使用場面
 
 - **医療画像**: 腫瘍・臓器のセグメンテーション（U-Net が特に有効）
@@ -313,8 +299,6 @@ binary_masks = (masks > 0.5).squeeze(1)  # [N, H, W]
 - **衛星画像**: 土地利用分類・建物検出
 - **ロボット工学**: 把持対象の形状認識
 - **映像編集**: 背景除去・コンポジット処理
-
----
 
 ## 参考文献
 

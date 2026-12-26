@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > 正則化（Regularization）は、モデルが訓練データに過学習することを防ぐための手法の総称である。モデルの複雑さに対するペナルティを追加したり、学習プロセスにランダム性を導入したりすることで、汎化性能を向上させる。
 
----
-
 ## 主要な正則化手法の比較
 
 | 手法 | 適用場所 | 主なメカニズム |
@@ -24,8 +22,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | Weight Decay (L2) | 損失関数 | 大きな重みにペナルティ |
 | Early Stopping | 学習ループ | 過学習前に学習を停止 |
 | Data Augmentation | データ | 訓練データを人工的に増加 |
-
----
 
 ## Dropout
 
@@ -98,8 +94,6 @@ model.eval()
 out_eval = model(x)
 print("Dropout 推論時:", out_eval)   # 決定論的な出力
 ```
-
----
 
 ## Batch Normalization
 
@@ -184,8 +178,6 @@ print("\nBN後（各特徴量の平均≈0）:", bn.forward(x).mean(axis=0).roun
 print("LN後（各サンプルの平均≈0）:", ln.forward(x).mean(axis=1).round(3))
 ```
 
----
-
 ## Batch Normalization vs Layer Normalization
 
 | 特性 | Batch Normalization | Layer Normalization |
@@ -194,8 +186,6 @@ print("LN後（各サンプルの平均≈0）:", ln.forward(x).mean(axis=1).rou
 | バッチサイズ依存 | 大きいほど安定 | なし |
 | 主な用途 | CNN | Transformer・RNN |
 | 推論時の挙動 | 移動平均を使用 | 同じ計算 |
-
----
 
 ## Weight Decay（L2 正則化）
 
@@ -257,8 +247,6 @@ print(f"WD=0.00 最終 Train/Val: {train_loss_0[-1]:.4f}/{val_loss_0[-1]:.4f}")
 print(f"WD=0.01 最終 Train/Val: {train_loss_wd[-1]:.4f}/{val_loss_wd[-1]:.4f}")
 ```
 
----
-
 ## Early Stopping
 
 ```python
@@ -314,8 +302,6 @@ for epoch in range(200):
         break
 ```
 
----
-
 ## 正則化の組み合わせ例
 
 ```python
@@ -357,8 +343,6 @@ optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
 print("パラメータ数:", sum(p.numel() for p in model.parameters()))
 ```
 
----
-
 ## 使用場面
 
 | 正則化手法 | 有効な場面 |
@@ -369,8 +353,6 @@ print("パラメータ数:", sum(p.numel() for p in model.parameters()))
 | Weight Decay | 汎用的（常に適用推奨） |
 | Early Stopping | 訓練時間を短縮したい場合 |
 | Data Augmentation | 画像・音声など |
-
----
 
 ## 参考文献
 

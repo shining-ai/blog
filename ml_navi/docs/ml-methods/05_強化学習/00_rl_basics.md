@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > 強化学習（Reinforcement Learning: RL）とは、エージェントが環境との相互作用を通じて試行錯誤しながら、累積報酬を最大化する行動方策を学習するフレームワークです。教師あり学習のような正解ラベルを必要とせず、行動の結果として得られる報酬信号のみから学習します。
 
----
-
 ## 強化学習の基本要素
 
 ```
@@ -31,8 +29,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | 報酬 | r | 行動への即時フィードバック | スコア・ゲームオーバー |
 | 方策 | π | 状態→行動のマッピング | 戦略 |
 | 価値関数 | V, Q | 将来の累積報酬の期待値 | 局面評価 |
-
----
 
 ## シンプルな強化学習の実装
 
@@ -159,8 +155,6 @@ print(f"  平均累積報酬: {np.mean(rewards):.3f} ± {np.std(rewards):.3f}")
 print(f"  平均ステップ数: {np.mean(steps_list):.1f}")
 print(f"  ゴール到達率: {sum(1 for s in steps_list if s < 100) / len(steps_list):.2%}")
 ```
-
----
 
 ## マルチアームバンディット問題
 
@@ -303,8 +297,6 @@ plt.savefig('bandit_comparison.png', dpi=100)
 print("\nプロットを保存: bandit_comparison.png")
 ```
 
----
-
 ## 方策と価値関数
 
 ```python
@@ -368,8 +360,6 @@ print("""
 """)
 ```
 
----
-
 ## 使用場面
 
 | 応用分野 | 具体例 | 特徴 |
@@ -379,8 +369,6 @@ print("""
 | 推薦システム | 広告入札・コンテンツ推薦 | 長期ユーザーエンゲージメント |
 | LLMのRLHF | ChatGPT、Claude | 人間フィードバックで調整 |
 | 金融 | 取引戦略・ポートフォリオ最適化 | リスク管理が重要 |
-
----
 
 ## 参考文献
 

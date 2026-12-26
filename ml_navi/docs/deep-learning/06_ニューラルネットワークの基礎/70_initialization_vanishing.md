@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > 勾配消失問題は、誤差逆伝播時に勾配が層を遡るにつれて指数的に小さくなり、浅い層のパラメータがほとんど更新されなくなる現象である。逆に勾配爆発は勾配が指数的に大きくなり、学習が発散する問題である。どちらも深いネットワークの学習を困難にする。
 
----
-
 ## 勾配消失・爆発の原因
 
 ### 数学的分析
@@ -33,8 +31,6 @@ $$
 | Tanh | 1.0 | 飽和域で消失 |
 | ReLU | 0 or 1 | Dying ReLU |
 | ReLU + 適切な初期化 | 1に近い | 比較的安定 |
-
----
 
 ## 重み初期化戦略
 
@@ -145,8 +141,6 @@ for name, param in model.named_parameters():
         print(f"  {name}: std={param.std().item():.4f}")
 ```
 
----
-
 ## ResNet の残差接続（Residual Connection）
 
 > 残差接続（Skip Connection）は、ある層の入力をその層の出力に直接加算する接続方法で、勾配が深い層まで直接流れることを可能にする。ResNet（He et al., 2016）で導入され、100層を超える超深層ネットワークの学習を初めて実現した。
@@ -235,8 +229,6 @@ print("ResNet 出力形状:", model(x).shape)
 print("パラメータ数:", sum(p.numel() for p in model.parameters()))
 ```
 
----
-
 ## Gradient Clipping
 
 勾配爆発を防ぐために、勾配のノルムが閾値を超えた場合にスケールダウンする手法。
@@ -272,8 +264,6 @@ for step in range(5):
     optimizer.step()
 ```
 
----
-
 ## 初期化・勾配問題の対策まとめ
 
 | 問題 | 対策 | 具体的な手法 |
@@ -285,8 +275,6 @@ for step in range(5):
 | 不安定な初期化 | Xavier 初期化 | Sigmoid/Tanh 用 |
 | 不安定な初期化 | He 初期化 | ReLU 系用 |
 
----
-
 ## 使用場面
 
 | モデル・タスク | 推奨する初期化 | 推奨する対策 |
@@ -295,8 +283,6 @@ for step in range(5):
 | Transformer | Xavier + 特殊スケーリング | Layer Norm |
 | RNN / LSTM | Orthogonal 初期化 | Gradient Clipping |
 | 非常に深いネットワーク | He 初期化 | ResNet 構造 |
-
----
 
 ## 参考文献
 

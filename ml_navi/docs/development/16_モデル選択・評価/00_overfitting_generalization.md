@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > **過学習（Overfitting）** とは、モデルが訓練データのノイズや偶然のパターンまで学習し、未知のデータに対して性能が著しく低下する現象である。一方、**汎化（Generalization）** とは、訓練に使っていない未知のデータに対してもモデルが正しく機能することを指す。汎化性能を最大化することが機械学習の本質的な目標である。
 
----
-
 ## バイアス-バリアンストレードオフ
 
 過学習と過小適合を理解するために、バイアスとバリアンスの概念が重要である。
@@ -82,8 +80,6 @@ def plot_bias_variance(X_train, y_train, X_test, y_test, X_plot, degrees=[1, 4, 
 plot_bias_variance(X_train, y_train, X_test, y_test, X_plot)
 ```
 
----
-
 ## 過学習・過小適合の診断
 
 ```python
@@ -122,8 +118,6 @@ def plot_mse_vs_complexity(X_train, y_train, X_test, y_test, degrees=range(1, 20
 
 plot_mse_vs_complexity(X_train, y_train, X_test, y_test)
 ```
-
----
 
 ## 学習曲線（Learning Curve）
 
@@ -182,8 +176,6 @@ plot_learning_curves(models, X, y)
 | 両方高い | 高 | 高 | 過小適合 | モデルを複雑にする、特徴量を追加 |
 | 訓練低・検証高・ギャップ大 | 低 | 高 | 過学習 | 正則化、データ増加、モデルを単純に |
 | 両方低く収束 | 低 | 低 | 適切 | - |
-
----
 
 ## 正則化（Regularization）
 
@@ -245,8 +237,6 @@ plt.savefig('regularization_comparison.png', bbox_inches='tight')
 plt.show()
 ```
 
----
-
 ## その他の過学習対策
 
 | 手法 | 概要 | 適用場面 |
@@ -283,8 +273,6 @@ print(f"単一決定木 テスト精度: {single_tree.score(X_te, y_te):.4f}")
 print(f"ランダムフォレスト テスト精度: {rf.score(X_te, y_te):.4f}")
 ```
 
----
-
 ## 診断フローチャート
 
 ```
@@ -303,16 +291,12 @@ print(f"ランダムフォレスト テスト精度: {rf.score(X_te, y_te):.4f}"
     └─ アンサンブル手法を使う
 ```
 
----
-
 ## 使用場面
 
 - **モデル構築の全過程**: 学習曲線は全モデルに対して確認すべき診断ツール
 - **ハイパーパラメータ調整**: 正則化強度の選択に活用
 - **データ収集の判断**: 学習曲線で「データを増やすべきか」「モデルを変えるべきか」を判断
 - **本番デプロイ前の品質確認**: 汎化性能の確認なしに本番投入しない
-
----
 
 ## 参考文献
 

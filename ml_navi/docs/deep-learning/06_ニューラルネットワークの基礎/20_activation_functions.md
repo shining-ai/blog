@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > 活性化関数は、ニューラルネットワークの各ニューロンの出力を決定する非線形関数である。線形変換だけでは表現できない複雑なパターンを学習可能にし、深いネットワークでの勾配の伝播挙動に直接影響を与える。
 
----
-
 ## 主要な活性化関数の一覧
 
 | 関数名 | 式 | 出力範囲 | 主な用途 |
@@ -24,8 +22,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | Leaky ReLU | $\max(0.01x, x)$ | (-∞, ∞) | 死んだReLU対策 |
 | GELU | $x \cdot \Phi(x)$ | (-∞, ∞) | Transformer |
 | Softmax | $\frac{e^{x_i}}{\sum_j e^{x_j}}$ | (0, 1)、和=1 | 多値分類の出力層 |
-
----
 
 ## 各活性化関数の詳細
 
@@ -87,8 +83,6 @@ $$
 - 出力の総和が 1 になる確率分布を生成
 - 多値分類の出力層で使用
 - 数値安定のため $e^{x_i - \max(\mathbf{x})}$ を使うことが重要
-
----
 
 ## Python 実装と可視化
 
@@ -186,8 +180,6 @@ plt.savefig("activation_functions.png", dpi=150)
 plt.show()
 ```
 
----
-
 ## 勾配消失問題との関係
 
 深いネットワークでは、誤差逆伝播時に勾配が何層にもわたって乗算される。活性化関数の微分値が 1 未満だと、指数的に勾配が小さくなる。
@@ -237,8 +229,6 @@ plt.savefig("gradient_vanishing.png", dpi=150)
 plt.show()
 ```
 
----
-
 ## 活性化関数の選択ガイド
 
 | レイヤーの種類 | 推奨関数 | 理由 |
@@ -249,8 +239,6 @@ plt.show()
 | 2値分類の出力 | Sigmoid | 確率出力 (0〜1) |
 | 多値分類の出力 | Softmax | 確率分布 |
 | 回帰の出力 | なし（恒等写像） | 実数値を直接出力 |
-
----
 
 ## PyTorch での使用例
 
@@ -280,8 +268,6 @@ model = nn.Sequential(
 )
 ```
 
----
-
 ## 使用場面
 
 | タスク | 推奨する活性化関数 |
@@ -292,8 +278,6 @@ model = nn.Sequential(
 | 生成モデル（GAN/VAE） | ReLU（隠れ層）、Tanh（出力） |
 | 2値分類の出力 | Sigmoid |
 | 多値分類の出力 | Softmax |
-
----
 
 ## 参考文献
 

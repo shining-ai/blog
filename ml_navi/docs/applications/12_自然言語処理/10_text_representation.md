@@ -20,8 +20,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | 単語埋め込み (Word2Vec等) | 50〜300次元 | あり | 密ベクトル |
 | 文埋め込み (BERT等) | 768〜1024次元 | あり | 密ベクトル |
 
----
-
 ## Bag of Words（BoW）
 
 文書中の各単語の出現回数をカウントし、語彙サイズの次元ベクトルとして表現します。語順情報は失われます。
@@ -59,8 +57,6 @@ BoW行列:
  [0 0 0 1 0 1 0 1 1]
  [1 0 1 1 0 0 0 1 1]]
 ```
-
----
 
 ## TF-IDF（Term Frequency-Inverse Document Frequency）
 
@@ -103,8 +99,6 @@ print("\nIDF値（高い = 希少）:")
 print(idf_df.round(3))
 ```
 
----
-
 ## BoWとTF-IDFの比較実験
 
 ```python
@@ -140,8 +134,6 @@ for name, pipeline in [("BoW", bow_pipeline), ("TF-IDF", tfidf_pipeline)]:
     print(classification_report(test.target, predictions, target_names=categories))
 ```
 
----
-
 ## n-gram
 
 連続するn個のトークンを1単位として扱い、局所的な語順情報を捉えます。
@@ -170,8 +162,6 @@ for name, vec in [("Unigram", unigram), ("Bigram", bigram), ("Uni+Bigram", uni_b
     print(f"  行列形状: {X.shape}")
     print(f"  スパース率: {1 - X.nnz / (X.shape[0] * X.shape[1]):.2%}")
 ```
-
----
 
 ## スパース表現の問題と対策
 
@@ -230,8 +220,6 @@ for i, vec in enumerate(X_lsa):
     print(f"  Doc{i+1}: {vec.round(3)}")
 ```
 
----
-
 ## 文書類似度計算
 
 ```python
@@ -270,8 +258,6 @@ for rank, (idx, score) in enumerate(ranked):
     print(f"  {rank+1}位 (score={score:.3f}): {documents[idx]}")
 ```
 
----
-
 ## 使用場面
 
 | 手法 | 適した用途 |
@@ -286,8 +272,6 @@ for rank, (idx, score) in enumerate(ranked):
 - データが少なく解釈性を重視する場合 → TF-IDF
 - 語順が重要な場合 → n-gram を追加
 - 大規模データで高精度が必要 → 単語/文章埋め込みへ移行
-
----
 
 ## 参考文献
 

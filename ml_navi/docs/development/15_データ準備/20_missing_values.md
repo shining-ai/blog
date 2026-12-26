@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > **欠損値（Missing Value）** とは、データセット中で観測・記録されなかった値のことを指す。欠損値処理とは、その欠損が生じたメカニズムを分析し、削除・補完・モデル化などの方法で対処することである。適切な処理を行わないと、バイアスのかかったモデルや誤った推論につながる。
 
----
-
 ## 欠損のメカニズム（3 種類）
 
 欠損のメカニズムを理解することは、処理方法を選ぶ上で最も重要なステップである。
@@ -27,8 +25,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 - MCAR: 削除しても偏りは生じない（ただしサンプル数が減る）
 - MAR: 適切な補完を行えば偏りを抑えられる
 - MNAR: 最も対処が難しく、欠損自体を変数として利用する、専門家の知見を加えるなどが必要
-
----
 
 ## 欠損値の確認
 
@@ -108,8 +104,6 @@ def plot_missing_heatmap(df: pd.DataFrame) -> None:
 
 plot_missing_heatmap(df)
 ```
-
----
 
 ## 欠損値処理の方法
 
@@ -204,8 +198,6 @@ print(f"  補完前 mean: {df['income'].mean():.1f}, std: {df['income'].std():.1
 print(f"  補完後 mean: {df_mice['income'].mean():.1f}, std: {df_mice['income'].std():.1f}")
 ```
 
----
-
 ## 欠損フラグの作成
 
 欠損そのものが情報を持っている場合（MNAR）は、欠損フラグを特徴量として追加する。
@@ -226,8 +218,6 @@ df_with_flags = add_missing_flags(df, cols_with_missing)
 print("追加されたフラグ列:")
 print(df_with_flags[['income_was_missing', 'score_was_missing']].value_counts())
 ```
-
----
 
 ## 補完方法の比較・評価
 
@@ -278,8 +268,6 @@ def evaluate_imputation_methods(df_original: pd.DataFrame, col: str, missing_rat
 evaluate_imputation_methods(df, 'income')
 ```
 
----
-
 ## 欠損値処理の選択指針
 
 | 条件 | 推奨手法 |
@@ -291,16 +279,12 @@ evaluate_imputation_methods(df, 'income')
 | カテゴリ変数 | 最頻値 or 「不明」カテゴリ追加 |
 | 時系列データ | 前後補間（ffill / bfill） |
 
----
-
 ## 使用場面
 
 - **構造化データの前処理**: アンケートや医療データなど欠損が多いデータセットで必須の作業
 - **特徴量パイプラインの構築**: `sklearn.Pipeline` に `SimpleImputer` を組み込み、テストデータへの情報漏洩（Data Leakage）を防ぐ
 - **AutoML の前処理**: 多くの AutoML フレームワークでは自動的に補完が行われるが、デフォルト設定が適切かを確認することが重要
 - **因果推論・統計分析**: MNAR の場合は分析そのものに偏りが生じるため、欠損のメカニズムの検討が不可欠
-
----
 
 ## 参考文献
 

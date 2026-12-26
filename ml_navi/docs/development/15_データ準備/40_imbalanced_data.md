@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > **不均衡データ（Imbalanced Data）** とは、分類タスクにおいてクラスごとのサンプル数が著しく異なるデータセットを指す。少数クラスを「マイノリティクラス」、多数クラスを「マジョリティクラス」と呼ぶ。不均衡比率が 1:10 を超えると問題が顕在化し始め、1:100 以上では特別な対処が不可欠になる。
 
----
-
 ## 不均衡データの問題
 
 ```python
@@ -63,8 +61,6 @@ print(classification_report(y_test, y_pred_naive, target_names=['正常', '異�
 print(f"AUC-ROC: {roc_auc_score(y_test, clf_naive.predict_proba(X_test)[:, 1]):.4f}")
 # 正確度は高いが、少数クラスの再現率が極めて低い
 ```
-
----
 
 ## 方法1: オーバーサンプリング
 
@@ -120,8 +116,6 @@ y_pred_ada = clf_ada.predict(X_test)
 print(classification_report(y_test, y_pred_ada, target_names=['正常', '異常']))
 ```
 
----
-
 ## 方法2: アンダーサンプリング
 
 多数クラスのサンプルを減らすことでバランスを取る。
@@ -151,8 +145,6 @@ print(f"TomekLinks後クラス分布: {np.bincount(y_tomek)}")
 # 完全なバランスは取れないが、境界が明確になる
 ```
 
----
-
 ## 方法3: 組み合わせ手法（SMOTETomek）
 
 SMOTE でオーバーサンプリングした後、Tomek Links でノイズを除去する。
@@ -172,8 +164,6 @@ y_pred_smt = clf_smt.predict(X_test)
 
 print(classification_report(y_test, y_pred_smt, target_names=['正常', '異常']))
 ```
-
----
 
 ## 方法4: クラス重み付け（Class Weight）
 
@@ -199,8 +189,6 @@ weight_dict = dict(zip(np.unique(y_train), class_weights))
 print(f"\n自動計算されたクラス重み: {weight_dict}")
 ```
 
----
-
 ## 方法5: 閾値の調整
 
 デフォルトの閾値 0.5 を変更し、少数クラスの検出感度を上げる。
@@ -225,8 +213,6 @@ y_pred_opt = (y_prob >= best_threshold).astype(int)
 print("\n=== 最適閾値での結果 ===")
 print(classification_report(y_test, y_pred_opt, target_names=['正常', '異常']))
 ```
-
----
 
 ## 各手法の比較
 
@@ -258,8 +244,6 @@ results_df = pd.DataFrame(results)
 print(results_df.to_string(index=False))
 ```
 
----
-
 ## imblearn Pipeline の活用
 
 Cross-validation 内でリサンプリングを行い、データリークを防ぐ。
@@ -285,8 +269,6 @@ for metric, scores in cv_results.items():
         print(f"{metric}: {scores.mean():.4f} ± {scores.std():.4f}")
 ```
 
----
-
 ## 手法の選択指針
 
 | 状況 | 推奨手法 |
@@ -299,16 +281,12 @@ for metric, scores in cv_results.items():
 | 誤検知コストが高い | Precision 重視 → 閾値を上げる |
 | 見逃しコストが高い | Recall 重視 → 閾値を下げる |
 
----
-
 ## 使用場面
 
 - **医療診断**: 疾患の陽性率は低い（1% 未満）ことが多く、見逃しのコストが高い
 - **詐欺検知**: 不正取引は全体の 0.1% 以下であることが多い
 - **故障予測**: 設備の故障率は低い一方、見逃すと多大なコストが生じる
 - **異常検知**: 正常なデータが圧倒的に多い状況での二値分類
-
----
 
 ## 参考文献
 

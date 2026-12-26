@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > GPT（Generative Pre-trained Transformer）は、OpenAIが2018年に発表した自己回帰型言語モデルです。Transformerのデコーダを積み重ね、大規模コーパスで次トークン予測を学習します。GPT-3以降、モデル規模の拡大（スケーリング）により、明示的なファインチューニングなしに多様なタスクをこなす「創発的能力（Emergent Abilities）」が現れることが発見されました。
 
----
-
 ## 自己回帰型言語モデル
 
 GPTは次の確率分布をモデル化します。
@@ -52,8 +50,6 @@ for sent in sentences:
     ppl = calculate_perplexity(sent)
     print(f"  PPL={ppl:8.2f}: '{sent}'")
 ```
-
----
 
 ## テキスト生成の手法
 
@@ -119,8 +115,6 @@ text = tokenizer.decode(topp_output[0], skip_special_tokens=True)
 print(f"\n4. Top-p サンプリング (p=0.9):\n   {text}")
 ```
 
----
-
 ## GPT-1〜GPT-4の進化
 
 | バージョン | 発表年 | パラメータ数 | コンテキスト長 | 主な革新 |
@@ -180,8 +174,6 @@ plt.savefig('scaling_law.png', dpi=100)
 print("\nスケーリング則のプロットを保存: scaling_law.png")
 ```
 
----
-
 ## In-context Learning（ICL）
 
 GPT-3以降の大規模モデルが示す能力で、プロンプト中に少数の例を示すだけで（重みを更新せずに）新しいタスクを解きます。
@@ -220,8 +212,6 @@ print("\nFew-shot ICL (3-shot):")
 result = generator(few_shot_prompt, do_sample=False)
 print(result[0]['generated_text'])
 ```
-
----
 
 ## 創発的能力（Emergent Abilities）
 
@@ -262,8 +252,6 @@ print("  - 能力は段階的ではなく突然（相転移的）に現れる")
 print("  - 小規模モデルでは訓練データを増やしても解けない")
 print("  - GPT-4等では多くのタスクで人間を超えるレベルに")
 ```
-
----
 
 ## OpenAI API を使った実装
 
@@ -322,8 +310,6 @@ def streaming_example():
 streaming_example()
 ```
 
----
-
 ## ローカルLLMの実行
 
 ```python
@@ -367,8 +353,6 @@ result = load_and_generate('gpt2', prompt, max_tokens=50)
 print(f"\n生成結果:\n{result}")
 ```
 
----
-
 ## 使用場面
 
 | ユースケース | モデル選択 | ポイント |
@@ -379,8 +363,6 @@ print(f"\n生成結果:\n{result}")
 | 翻訳 | GPT-4, NLLB | 多言語対応モデル |
 | ローカル実行 | Llama-3, Phi-3, Mistral | 量子化で軽量化 |
 | RAGシステム | 任意 + 検索DB | ハルシネーション軽減 |
-
----
 
 ## 参考文献
 

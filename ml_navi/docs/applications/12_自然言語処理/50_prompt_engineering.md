@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > プロンプトエンジニアリングとは、大規模言語モデル（LLM）から望ましい出力を引き出すために、入力テキスト（プロンプト）を設計・最適化する技術です。モデルの重みを更新せずに性能を向上させる手法であり、Few-shot学習やChain-of-Thoughtなど多様なテクニックが存在します。
 
----
-
 ## プロンプトの基本構造
 
 ```python
@@ -60,8 +58,6 @@ prompt = build_prompt(
 print(prompt)
 ```
 
----
-
 ## Zero-shot プロンプティング
 
 例を与えずに、指示だけでタスクを解かせます。
@@ -98,8 +94,6 @@ for task, prompt in zero_shot_prompts.items():
     print(prompt)
     print()
 ```
-
----
 
 ## Few-shot プロンプティング
 
@@ -152,8 +146,6 @@ for i, practice in enumerate(best_practices, 1):
     print(f"  {i}. {practice}")
 ```
 
----
-
 ## Chain-of-Thought（CoT）プロンプティング
 
 思考ステップを明示することで、複雑な推論タスクの精度を向上させます。
@@ -188,8 +180,6 @@ print("  - 数学的推論で精度が大幅向上")
 print("  - 論理パズルや多段階推論に特に有効")
 print("  - モデルに「考え方の手順」を示す")
 ```
-
----
 
 ## Zero-shot Chain-of-Thought
 
@@ -232,8 +222,6 @@ print("\nZero-shot CoTのステップ:")
 for step in steps:
     print(f"  - {step}")
 ```
-
----
 
 ## ReAct（Reasoning + Acting）
 
@@ -282,8 +270,6 @@ print(REACT_SYSTEM_PROMPT)
 print("\n実行例:")
 print(react_example)
 ```
-
----
 
 ## プロンプト設計のベストプラクティス
 
@@ -354,8 +340,6 @@ for category, practices in best_practices.items():
         print(f"  - {p}")
 ```
 
----
-
 ## プロンプトの評価フレームワーク
 
 ```python
@@ -420,8 +404,6 @@ for version, template in prompt_versions.items():
     print(f"  {example}")
 ```
 
----
-
 ## 使用場面
 
 | テクニック | 適した状況 |
@@ -432,8 +414,6 @@ for version, template in prompt_versions.items():
 | Zero-shot CoT | FewShotの例がない推論タスク |
 | Self-Consistency | 精度重視・計算コストを許容 |
 | ReAct | ツール使用・情報検索が必要 |
-
----
 
 ## 参考文献
 

@@ -18,8 +18,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | 深層学習ベース | ニューラルネットワークで特徴抽出 | 非線形パターンの学習 | 解釈性が低い |
 | ハイブリッド | 複数手法の組み合わせ | 総合的な精度 | 複雑性が高い |
 
----
-
 ## 協調フィルタリング
 
 ### ユーザーベース協調フィルタリング
@@ -104,8 +102,6 @@ print("アイテムベース推薦（U3）:")
 print(item_based_cf(df_ratings, target_user="U3"))
 ```
 
----
-
 ## コンテンツベースフィルタリング
 
 ```python
@@ -145,8 +141,6 @@ def content_based_recommend(title: str, top_k: int = 3) -> pd.DataFrame:
 print(content_based_recommend("Action Hero"))
 ```
 
----
-
 ## 行列分解（SVD）
 
 ```python
@@ -185,8 +179,6 @@ def recommend_svd(pred_df: pd.DataFrame, ratings_df: pd.DataFrame,
 print("SVD 推薦（U1）:")
 print(recommend_svd(pred_df, df_ratings, "U1"))
 ```
-
----
 
 ## 深層学習ベース推薦（NCF）
 
@@ -253,8 +245,6 @@ print(scores.shape)   # torch.Size([16])
 print(scores[:5])
 ```
 
----
-
 ## 使用場面
 
 - EC サイトの「この商品を買った人はこんな商品も買っています」
@@ -262,8 +252,6 @@ print(scores[:5])
 - ニュースアプリの記事パーソナライズ
 - 求人マッチングプラットフォーム
 - 広告ターゲティングシステム
-
----
 
 ## 参考文献
 

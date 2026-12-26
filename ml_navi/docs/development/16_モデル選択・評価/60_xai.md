@@ -19,8 +19,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | Permutation Importance | モデル非依存 | 全体傾向 | 特徴をシャッフルして重要度測定 |
 | Integrated Gradients | モデル依存 | 個別予測 | 入力の勾配積分 |
 
----
-
 ## なぜ説明が必要か
 
 ```
@@ -38,8 +36,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
    - 医療現場での診断支援モデルの採用
    - 意思決定者への説明責任
 ```
-
----
 
 ## SHAP（Shapley 値による特徴量重要度）
 
@@ -97,8 +93,6 @@ shap_df = pd.DataFrame(
 print("特徴量重要度（SHAP 絶対値平均）:")
 print(shap_df.head(5))
 ```
-
----
 
 ## LIME（局所近似）
 
@@ -159,8 +153,6 @@ text_exp = text_explainer.explain_instance(
 )
 print("\nテキスト分類の説明:", text_exp.as_list(label=1))
 ```
-
----
 
 ## Grad-CAM（CNN の可視化）
 
@@ -229,8 +221,6 @@ class GradCAM:
 # print("ヒートマップ shape:", heatmap.shape)  # (224, 224)
 ```
 
----
-
 ## Partial Dependence Plot（PDP）
 
 ```python
@@ -267,8 +257,6 @@ plt.tight_layout()
 plt.savefig("pdp_2d.png", dpi=120)
 ```
 
----
-
 ## 使用場面
 
 - 医療 AI での診断根拠の提示（どの検査値が予測に影響したか）
@@ -276,8 +264,6 @@ plt.savefig("pdp_2d.png", dpi=120)
 - 不正検知モデルのアラート根拠の提示
 - モデルのデバッグ・データバイアスの発見
 - 新機能開発における特徴量選択の判断材料
-
----
 
 ## 参考文献
 

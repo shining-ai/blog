@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > ロジスティック回帰（Logistic Regression）とは、線形モデルの出力にシグモイド関数を適用することで、2値分類問題（またはその多クラス拡張）に対する確率を出力する分類アルゴリズムである。「回帰」という名前がついているが、本質的には分類手法であり、モデルの解釈性の高さから統計学・医学・金融など多くの分野で広く使われる。
 
----
-
 ## シグモイド関数
 
 線形スコア $z = \mathbf{w}^\top \mathbf{x}$ を確率 $p \in (0, 1)$ にマッピングする。
@@ -34,8 +32,6 @@ $$
 P(y=1 \mid \mathbf{x}) = \sigma(\mathbf{w}^\top \mathbf{x}) = \frac{1}{1 + e^{-\mathbf{w}^\top \mathbf{x}}}
 $$
 
----
-
 ## 交差エントロピー損失
 
 最大尤度推定により、以下の対数尤度を最大化（= 負の対数尤度を最小化）する。
@@ -46,8 +42,6 @@ $$
 
 この損失関数は**凸関数**であるため、局所最適解が存在しない（大域最適解が保証される）。
 
----
-
 ## 決定境界
 
 分類境界は $P(y=1|\mathbf{x}) = 0.5$ となる超平面、すなわち $\mathbf{w}^\top \mathbf{x} = 0$ で定まる。
@@ -55,8 +49,6 @@ $$
 $$
 \text{predict}(\mathbf{x}) = \begin{cases} 1 & \text{if } \mathbf{w}^\top \mathbf{x} \geq 0 \\ 0 & \text{otherwise} \end{cases}
 $$
-
----
 
 ## Python実装
 
@@ -238,8 +230,6 @@ plt.savefig("confusion_matrix_iris.png", dpi=120)
 plt.show()
 ```
 
----
-
 ## 正則化パラメータ C
 
 scikit-learn の `LogisticRegression` では、正則化強度を $C = 1/\lambda$ で指定する。
@@ -249,8 +239,6 @@ scikit-learn の `LogisticRegression` では、正則化強度を $C = 1/\lambda
 | $C \ll 1$ | 強い | 過少学習になりやすい |
 | $C = 1$ | 中程度（デフォルト） | バランスが良い |
 | $C \gg 1$ | 弱い | 過学習になりやすい |
-
----
 
 ## 多クラス分類戦略
 
@@ -263,8 +251,6 @@ $$
 \text{Softmax}: P(y=k|\mathbf{x}) = \frac{e^{\mathbf{w}_k^\top \mathbf{x}}}{\sum_{j=1}^K e^{\mathbf{w}_j^\top \mathbf{x}}}
 $$
 
----
-
 ## 係数の解釈
 
 - 係数 $w_j > 0$：$x_j$ が増加すると $P(y=1)$ が増加
@@ -275,8 +261,6 @@ $$
 \log\left(\frac{P(y=1)}{P(y=0)}\right) = \mathbf{w}^\top \mathbf{x} \quad \text{（対数オッズ）}
 $$
 
----
-
 ## 使用場面
 
 | シーン | 理由 |
@@ -286,8 +270,6 @@ $$
 | 信用スコアリング | 規制上の説明責任への対応 |
 | 多クラス文書分類の初期モデル | 速く学習でき、ベースラインとして機能 |
 | クリック率予測の基礎モデル | 確率キャリブレーションが重要な場面 |
-
----
 
 ## 参考文献
 

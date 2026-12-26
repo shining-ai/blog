@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > RAG（Retrieval-Augmented Generation: 検索拡張生成）とは、大規模言語モデル（LLM）の生成能力と外部知識ベースの検索機能を組み合わせた手法です。LLMが学習時に持たない最新情報やドメイン固有の知識を、クエリに関連する文書を動的に検索して文脈に加えることで補完し、ハルシネーション（事実と異なる回答）を軽減します。
 
----
-
 ## RAGが解決する問題
 
 | 問題 | 説明 | RAGによる解決 |
@@ -20,8 +18,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | 知識の陳腐化 | 学習データのカットオフ日以降の情報がない | リアルタイムの外部DBを検索 |
 | ドメイン知識不足 | 社内文書・専門知識をモデルが持たない | 専用知識ベースを構築 |
 | コスト | 大規模なFTは高コスト | 検索のみでFT不要 |
-
----
 
 ## RAGパイプラインの全体像
 
@@ -38,8 +34,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
                                                        ↓
                                               [LLM生成] → [回答]
 ```
-
----
 
 ## ドキュメントの取り込みとチャンキング
 
@@ -139,8 +133,6 @@ for i, chunk in enumerate(chunks):
     print(f"  内容: {chunk['content'][:100]}...")
     print(f"  メタデータ: {chunk['metadata']}")
 ```
-
----
 
 ## 埋め込みモデルとベクトルDB
 
@@ -251,8 +243,6 @@ for doc, score in results:
     print()
 ```
 
----
-
 ## RAGパイプラインの実装
 
 ```python
@@ -361,8 +351,6 @@ for query in test_queries:
     print()
 ```
 
----
-
 ## 実際のRAGシステム構築（LangChain + FAISS）
 
 ```python
@@ -437,8 +425,6 @@ print("LangChain + FAISS を使ったRAGシステムの構築例:")
 print(RAG_SETUP_CODE)
 ```
 
----
-
 ## RAGの改善テクニック
 
 ```python
@@ -486,8 +472,6 @@ for category, info in improvements.items():
         print(f"  - {technique}")
 ```
 
----
-
 ## 使用場面
 
 | ユースケース | 説明 |
@@ -503,8 +487,6 @@ for category, info in improvements.items():
 - 特定のタスク形式に特化したい → ファインチューニング
 - 低レイテンシが必要 → ファインチューニング（検索なし）
 - 回答の根拠が必要 → RAG（出典を提示できる）
-
----
 
 ## 参考文献
 

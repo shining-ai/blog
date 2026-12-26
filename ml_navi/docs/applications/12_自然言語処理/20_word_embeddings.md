@@ -20,8 +20,6 @@ BoWやTF-IDFによるスパース表現と対比して、単語埋め込みは�
 | 解釈性 | 高い | 低い |
 | 計算効率 | スパースだが高次元 | 密だが低次元 |
 
----
-
 ## Word2Vec
 
 2013年にGoogleが発表した代表的な単語埋め込み手法です。2つのアーキテクチャがあります。
@@ -105,8 +103,6 @@ result = model_sg.wv.most_similar(positive=['king', 'woman'], negative=['man'], 
 print(f"  結果: {result}")
 ```
 
----
-
 ## Word2Vec の学習の仕組み
 
 ```python
@@ -184,8 +180,6 @@ for epoch in range(100):
         print(f"Epoch {epoch+1}, Loss: {total_loss/len(pairs):.4f}")
 ```
 
----
-
 ## GloVe（Global Vectors for Word Representation）
 
 スタンフォード大学が2014年に発表した手法です。コーパス全体の共起行列を使い、グローバルな統計情報を活用します。
@@ -235,8 +229,6 @@ except Exception as e:
     print(f"モデルのロードをスキップ: {e}")
     print("（実際の使用時はgensim.downloader.load()でダウンロード）")
 ```
-
----
 
 ## FastText
 
@@ -292,8 +284,6 @@ try:
 except KeyError:
     print(f"'{unknown_word}' は未知語です")
 ```
-
----
 
 ## 意味的類似性の可視化
 
@@ -372,8 +362,6 @@ for country, capital in [('france', 'paris'), ('germany', 'berlin')]:
         print(f"  '{capital}' - '{country}' + 'japan' ≈ {result}")
 ```
 
----
-
 ## 手法の比較
 
 | 手法 | 発表年 | 学習方式 | 特徴 | OOV対応 |
@@ -384,8 +372,6 @@ for country, capital in [('france', 'paris'), ('germany', 'berlin')]:
 | ELMo | 2018 | 双方向LSTM | 文脈依存表現 | あり |
 | BERT | 2018 | Transformer | 最高精度・文脈依存 | あり |
 
----
-
 ## 使用場面
 
 | タスク | 推奨手法 |
@@ -395,8 +381,6 @@ for country, capital in [('france', 'paris'), ('germany', 'berlin')]:
 | 文書検索・情報検索 | TF-IDF + 単語埋め込みの組み合わせ |
 | 下流タスク全般 | BERT等のTransformerベース |
 | リソース制約のある環境 | 軽量なWord2Vec/GloVe |
-
----
 
 ## 参考文献
 

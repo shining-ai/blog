@@ -19,8 +19,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | 本番デプロイ | TorchScript / ONNX |
 | エコシステム | torchvision / torchaudio / torchtext |
 
----
-
 ## テンソルの作成と操作
 
 PyTorch の基本データ構造は `torch.Tensor`。NumPy の ndarray に似た API を持つ。
@@ -66,8 +64,6 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 t_gpu = t_rand.to(device)
 ```
 
----
-
 ## 自動微分（autograd）
 
 `requires_grad=True` を設定したテンソルの演算を追跡し、`.backward()` で勾配を自動計算する。
@@ -99,8 +95,6 @@ c.backward()
 print(a.grad)  # dc/da = b + 1 = 4.0
 print(b.grad)  # dc/db = a     = 2.0
 ```
-
----
 
 ## nn.Module でのモデル定義
 
@@ -160,8 +154,6 @@ class SimpleCNN(nn.Module):
         return self.classifier(x)
 ```
 
----
-
 ## 損失関数と最適化器
 
 | 損失関数 | PyTorch クラス | 用途 |
@@ -198,8 +190,6 @@ optimizer = optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
 # 学習率スケジューラ
 scheduler = CosineAnnealingLR(optimizer, T_max=50, eta_min=1e-6)
 ```
-
----
 
 ## 基本的な学習ループ
 
@@ -273,8 +263,6 @@ checkpoint = torch.load("best_model.pt", map_location=device)
 model.load_state_dict(checkpoint["model_state_dict"])
 ```
 
----
-
 ## 使用場面
 
 - 画像分類・物体検出・セグメンテーションなどのコンピュータビジョンタスク
@@ -282,8 +270,6 @@ model.load_state_dict(checkpoint["model_state_dict"])
 - 強化学習エージェントのポリシーネットワーク実装
 - 研究プロトタイプから本番システムへの一貫した開発
 - カスタム損失関数や独自アーキテクチャの実験
-
----
 
 ## 参考文献
 

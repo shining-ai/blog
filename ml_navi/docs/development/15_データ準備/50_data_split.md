@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > **データ分割（Data Splitting）** とは、機械学習のプロセスにおいて、学習・モデル選択・最終評価の目的に応じてデータセットを複数の部分集合に分けることである。適切な分割により、モデルが未知のデータに対しても有効であることを（データリークなく）検証できる。
 
----
-
 ## 分割の基本概念
 
 ### 3分割の役割
@@ -25,8 +23,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | テストデータ（Test） | 最終的な汎化性能評価（一度だけ使用） | 10〜20% |
 
 テストデータは最後の一回だけ使用し、繰り返し参照することで生じる「テストセットオーバーフィッティング」を防ぐ。
-
----
 
 ## 基本的な分割
 
@@ -84,8 +80,6 @@ X_train_final, X_val, y_train_final, y_val = train_test_split(
 
 print(f"\n最終訓練: {len(X_train_final)} / 検証: {len(X_val)} / テスト: {len(X_test)}")
 ```
-
----
 
 ## データリークの種類と防止
 
@@ -155,8 +149,6 @@ def check_leakage_duplicates(X_train, X_test):
 check_leakage_duplicates(X_train_ok, X_test_ok)
 ```
 
----
-
 ## 層化抽出（Stratified Split）
 
 クラス比率がデータ全体と各分割で一致するよう保証する。
@@ -173,8 +165,6 @@ print(f"  全体:   {np.bincount(y) / len(y)}")
 print(f"  訓練:   {np.bincount(y_train_s) / len(y_train_s)}")
 print(f"  テスト: {np.bincount(y_test_s) / len(y_test_s)}")
 ```
-
----
 
 ## 時系列データの分割
 
@@ -236,8 +226,6 @@ for fold, (train_idx, test_idx) in enumerate(TimeSeriesSplit(n_splits=4).split(X
     print(f"  Fold {fold+1}: 訓練 {train_idx[0]}〜{train_idx[-1]} | テスト {test_idx[0]}〜{test_idx[-1]}")
 ```
 
----
-
 ## グループデータの分割
 
 同一ユーザー・患者・地域のデータが訓練・テストに分かれることを防ぐ。
@@ -263,8 +251,6 @@ for train_idx, test_idx in gss.split(X, y, groups):
     print(f"\nGroupShuffleSplit: train={len(train_idx)}, test={len(test_idx)}")
 ```
 
----
-
 ## 分割方法の比較
 
 ```python
@@ -287,8 +273,6 @@ def compare_split_strategies(X, y, groups=None):
 compare_split_strategies(X, y, groups)
 ```
 
----
-
 ## データ分割のベストプラクティス
 
 | ルール | 理由 |
@@ -300,16 +284,12 @@ compare_split_strategies(X, y, groups)
 | グループデータは GroupKFold を使う | 同一グループがリークするのを防ぐ |
 | 乱数シードを固定する | 再現性を確保する |
 
----
-
 ## 使用場面
 
 - **ハイパーパラメータ探索**: 検証セットを使ってチューニングし、テストセットでのみ最終評価
 - **特徴量エンジニアリングの評価**: Pipeline + CV で特徴量変換がリークしていないか確認
 - **医療データ**: 患者 ID によるグループ分割が必須（同一患者の複数サンプルをリークさせない）
 - **金融データ**: 時系列分割と適切なギャップ設定が必須
-
----
 
 ## 参考文献
 

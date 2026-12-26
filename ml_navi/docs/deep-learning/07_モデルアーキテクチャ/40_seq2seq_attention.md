@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > Seq2Seq（Sequence-to-Sequence）とは、**任意長の入力系列から任意長の出力系列を生成する**ニューラルネットワークアーキテクチャである。エンコーダが入力系列を固定長のベクトル（Context Vector）に圧縮し、デコーダがそのベクトルから出力系列を生成する。機械翻訳、要約、対話システムなどに応用される。
 
----
-
 ## エンコーダ・デコーダ構造
 
 ```
@@ -39,13 +37,9 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 通常の Seq2Seq では、入力系列全体を固定長の Context Vector に圧縮するため、**長い系列で情報が失われる**ボトルネック問題がある。Attention 機構はこの問題を解決する。
 
----
-
 ## Attention 機構
 
 > Attention（注意機構）とは、デコーダが出力を生成する各時刻で**入力のどの部分に注目すべきかを動的に学習する**仕組みである。固定長のContext Vectorに頼らず、入力の全隠れ状態を重み付きで参照できる。
-
----
 
 ## Bahdanau Attention（加法的 Attention）
 
@@ -72,8 +66,6 @@ Bahdanau et al. (2015) が提案したAttention。デコーダの前の隠れ状
    y_t = softmax(W_y × [h_t^dec ; c_t])
 ```
 
----
-
 ## Luong Attention（乗法的 Attention）
 
 Luong et al. (2015) が提案した、よりシンプルな Attention。
@@ -96,8 +88,6 @@ concat:   e_{t,s} = v^T × tanh(W_a × [h_t^dec ; h_s^enc])
 | 入力状態 | h_\{t-1\}^dec | h_t^dec |
 | パラメータ数 | 多い | 少ない |
 | 性能 | 同等〜やや優位 | 同等〜やや優位 |
-
----
 
 ## PyTorch による実装
 
@@ -298,8 +288,6 @@ def beam_search_decode(model, src, sos_idx, eos_idx, beam_size=5, max_len=50):
         return beams[0][1]
 ```
 
----
-
 ## 使用場面
 
 - **機械翻訳**: 原言語の文章から目標言語へ変換
@@ -307,8 +295,6 @@ def beam_search_decode(model, src, sos_idx, eos_idx, beam_size=5, max_len=50):
 - **対話システム**: ユーザーの発話に応答を生成
 - **コード生成**: 自然言語の仕様からコードを生成
 - **音声合成（TTS）**: テキストから音響特徴量を生成
-
----
 
 ## 参考文献
 

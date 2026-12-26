@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > 機械学習で扱うデータは、その性質によっていくつかの種類に分類される。データの種類を正しく把握することは、適切な前処理手法・モデル・評価指標を選ぶ上で不可欠である。
 
----
-
 ## データの基本的な種類
 
 ### 数値データ（Numerical Data）
@@ -60,8 +58,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 - 時間的依存関係を崩さない分割が必要（ランダムシャッフル禁止）
 - ラグ特徴量・ローリング統計量などの特徴量エンジニアリングが有効
 
----
-
 ## データ品質の重要性：GIGO の法則
 
 > **GIGO（Garbage In, Garbage Out）**: 入力がゴミならば、出力もゴミになる。
@@ -75,8 +71,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | 外れ値の混入 | 統計量の歪み、モデルの不安定化 |
 | 重複データ | テストリークや過学習につながる |
 | 不適切なスケール | 距離ベースのモデルで性能低下 |
-
----
 
 ## データ品質チェックの実装
 
@@ -223,8 +217,6 @@ def check_class_balance(df: pd.DataFrame, target_col: str) -> None:
 check_class_balance(df, 'label')
 ```
 
----
-
 ## データ品質問題の対処方針
 
 ```python
@@ -251,8 +243,6 @@ def fix_basic_quality_issues(df: pd.DataFrame) -> pd.DataFrame:
 df_clean = fix_basic_quality_issues(df)
 ```
 
----
-
 ## データの種類と前処理の対応表
 
 | データの種類 | 主な前処理 | 対応アルゴリズム例 |
@@ -264,16 +254,12 @@ df_clean = fix_basic_quality_issues(df)
 | 画像 | 正規化、データ拡張 | CNN |
 | 時系列 | ラグ特徴量、差分変換 | LSTM、Prophet |
 
----
-
 ## 使用場面
 
 - **新しいデータセットを受け取ったとき**: まずデータ品質レポートを作成し、問題を把握してから前処理を設計する
 - **モデルの精度が出ないとき**: アルゴリズムを変える前にデータ品質を疑う
 - **本番環境でのデータ監視**: 入力データの分布が学習時と乖離していないかを定期チェックする（データドリフト検知）
 - **チームへの説明責任**: 利害関係者にデータの状態を報告する際に品質レポートを活用する
-
----
 
 ## 参考文献
 

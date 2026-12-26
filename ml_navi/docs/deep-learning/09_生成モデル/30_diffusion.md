@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > 拡散モデル（Diffusion Models）とは、データに**徐々にノイズを加えていく前向きプロセス（Forward Process）** と、そのノイズを**段階的に除去して元データを復元する逆プロセス（Reverse Process）** を学習する生成モデルである。画像生成において GAN を上回る品質と多様性を実現し、テキストから画像を生成する Stable Diffusion 等の基盤技術となっている。
 
----
-
 ## 全体の仕組み
 
 ```
@@ -26,8 +24,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 生成時:
   z ~ N(0, I) → 逆プロセスを T ステップ実行 → 生成画像 x_0
 ```
-
----
 
 ## 前向きプロセス（Forward Process）
 
@@ -54,8 +50,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | Cosine | cos 関数ベース | 高解像度で安定した学習 |
 | Quadratic | 二次関数的増加 | 特定のタスクに有効 |
 
----
-
 ## 逆プロセス（Reverse Process）
 
 逆プロセスはニューラルネットワーク（通常 U-Net）でノイズを予測し、段階的に除去する。
@@ -77,8 +71,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
   （α_t = 1 - β_t, z ~ N(0, I)）
 ```
 
----
-
 ## DDPM（Denoising Diffusion Probabilistic Models）
 
 Ho et al. (2020) が提案した拡散モデルの基本形。T=1000 ステップのノイズ除去で高品質な画像を生成する。
@@ -90,8 +82,6 @@ Ho et al. (2020) が提案した拡散モデルの基本形。T=1000 ステッ�
 | β_T | 0.02 |
 | アーキテクチャ | U-Net + Self-Attention |
 | 学習目標 | ノイズ ε の予測 |
-
----
 
 ## スコアマッチング（Score Matching）
 
@@ -108,8 +98,6 @@ Langevin ダイナミクスでサンプリング:
   ε_θ(x_t, t) ≈ -√(1-ᾱ_t) × s_θ(x_t, t)
   （ノイズ予測とスコア予測は等価）
 ```
-
----
 
 ## PyTorch による実装
 
@@ -329,8 +317,6 @@ def ddpm_sample(model, schedule, image_size, num_samples=4, channels=3):
     return x.clamp(-1, 1)
 ```
 
----
-
 ## Stable Diffusion の概要
 
 Stable Diffusion は潜在空間（Latent Space）で拡散プロセスを行う**Latent Diffusion Model**であり、テキスト条件付き生成が可能。
@@ -359,8 +345,6 @@ Stable Diffusion は潜在空間（Latent Space）で拡散プロセスを行う
   例: 512×512 → 64×64 の潜在空間（1/64 の計算量）
 ```
 
----
-
 ## 拡散モデルの優位性
 
 | 比較 | GAN | VAE | 拡散モデル |
@@ -372,8 +356,6 @@ Stable Diffusion は潜在空間（Latent Space）で拡散プロセスを行う
 | テキスト条件付け | 難しい | 難しい | 容易 |
 | 評価指標（FID） | 良好 | 劣る | 最良 |
 
----
-
 ## 使用場面
 
 - **テキストから画像生成**: Stable Diffusion、DALL-E 2、Midjourney
@@ -381,8 +363,6 @@ Stable Diffusion は潜在空間（Latent Space）で拡散プロセスを行う
 - **超解像・修復**: 低品質画像の高品質化
 - **音声合成**: WaveGrad、DiffWave（音声波形の生成）
 - **分子設計**: タンパク質・薬剤分子構造の生成
-
----
 
 ## 参考文献
 

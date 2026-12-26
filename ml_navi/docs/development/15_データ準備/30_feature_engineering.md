@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > **特徴量エンジニアリング（Feature Engineering）** とは、機械学習モデルの入力として使用する特徴量を、生データから設計・変換・生成するプロセスである。適切な特徴量エンジニアリングにより、単純なモデルでも高い精度を達成できることがある。逆に、特徴量が不十分であれば、複雑なモデルも性能を発揮できない。
 
----
-
 ## 特徴量エンジニアリングの全体像
 
 ```
@@ -31,8 +29,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
   ↓
 モデル入力
 ```
-
----
 
 ## 環境準備
 
@@ -64,8 +60,6 @@ df = pd.DataFrame({
     'target':     np.random.choice([0, 1], n, p=[0.7, 0.3]),
 })
 ```
-
----
 
 ## スケーリング（Scaling）
 
@@ -158,8 +152,6 @@ def compare_scalers(data: np.ndarray, col_name: str) -> None:
 compare_scalers(df['income'].values, 'income')
 ```
 
----
-
 ## エンコーディング（Encoding）
 
 ### Label エンコーディング
@@ -224,8 +216,6 @@ hashed_df = pd.DataFrame(hashed.toarray(), columns=[f'hash_{i}' for i in range(8
 print("ハッシュエンコーディング結果 (shape):", hashed_df.shape)
 ```
 
----
-
 ## 数値変換
 
 ### 対数変換（右歪み分布に有効）
@@ -262,8 +252,6 @@ print(f"  対数変換:     {df['income_log'].skew():.3f}")
 print(f"  Yeo-Johnson: {df['income_yj'].skew():.3f}")
 print(f"  Box-Cox:     {df['income_bc'].skew():.3f}")
 ```
-
----
 
 ## 特徴量生成
 
@@ -321,8 +309,6 @@ df['age_group'] = pd.cut(df['age'], bins=bins, labels=labels)
 print(df['age_group'].value_counts().sort_index())
 ```
 
----
-
 ## scikit-learn Pipeline による統合
 
 ```python
@@ -369,16 +355,12 @@ scores = cross_val_score(full_pipeline, X, y, cv=5, scoring='roc_auc')
 print(f"Pipeline CV AUC: {scores.mean():.4f} ± {scores.std():.4f}")
 ```
 
----
-
 ## 使用場面
 
 - **線形モデル**: スケーリングと OHE が必須。多重共線性を避けるため `drop='first'` を使う
 - **ツリー系モデル**: スケーリング不要。カーディナリティが高い列にはターゲットエンコーディングが有効
 - **時系列データ**: 周期特徴量（sin/cos 変換）やラグ特徴量が重要
 - **自然言語処理**: テキストの TF-IDF・Embedding も特徴量エンジニアリングの一種
-
----
 
 ## 参考文献
 

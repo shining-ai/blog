@@ -12,8 +12,6 @@ ImageNet 大規模視覚認識チャレンジ（ILSVRC）を通じて、CNN ア�
 
 > CNN アーキテクチャの進化は、ネットワークの深さ・幅・効率性の向上を追求してきた歴史である。残差接続・Bottleneck 構造・Neural Architecture Search など様々な技術革新により、精度とモデルサイズの両面で継続的な改善が実現されてきた。
 
----
-
 ## アーキテクチャの進化の概要
 
 | モデル | 年 | ImageNet Top-1 | パラメータ数 | 主な革新 |
@@ -26,8 +24,6 @@ ImageNet 大規模視覚認識チャレンジ（ILSVRC）を通じて、CNN ア�
 | DenseNet-121 | 2016 | 74.9% | 8M | 密結合 |
 | MobileNetV2 | 2018 | 72.0% | 3.4M | 逆残差ブロック |
 | EfficientNet-B0 | 2019 | 77.1% | 5.3M | Compound Scaling |
-
----
 
 ## 各アーキテクチャの詳細
 
@@ -56,8 +52,6 @@ ImageNet 大規模視覚認識チャレンジ（ILSVRC）を通じて、CNN ア�
 - 残差接続（skip connection）により 100 層超が可能に
 - BatchNorm + ReLU + Conv の積み上げ
 - He 初期化との組み合わせが重要
-
----
 
 ## PyTorch による ResNet の実装
 
@@ -170,8 +164,6 @@ print("ResNet-50 出力:", model(x).shape)
 print("パラメータ数:", f"{sum(p.numel() for p in model.parameters()):,}")
 ```
 
----
-
 ## torchvision の事前学習済みモデル
 
 ```python
@@ -216,8 +208,6 @@ model_ft = setup_resnet_finetune(num_classes=10)
 print("\nファインチューニング用モデル最終層:", model_ft.fc)
 ```
 
----
-
 ## EfficientNet: Compound Scaling
 
 EfficientNet は幅（チャンネル数）・深さ（層数）・解像度を均一に拡大するスケーリング手法を提案。
@@ -234,8 +224,6 @@ $$
 | B1 | 240 | 7.8M | 79.1% |
 | B4 | 380 | 19M | 82.6% |
 | B7 | 600 | 66M | 84.3% |
-
----
 
 ## VGG vs ResNet: 構造の比較
 
@@ -283,8 +271,6 @@ print("ResNet-50:", count_params(tv_models.resnet50(weights=None)), "params")
 print("EfficientNet-B0:", count_params(tv_models.efficientnet_b0(weights=None)), "params")
 ```
 
----
-
 ## アーキテクチャ選択ガイド
 
 | 用途 | 推奨モデル | 理由 |
@@ -295,8 +281,6 @@ print("EfficientNet-B0:", count_params(tv_models.efficientnet_b0(weights=None)),
 | 研究・実験 | ResNet-18/34 | シンプルで修改しやすい |
 | リアルタイム推論 | MobileNet, EfficientNet-B0 | 速度優先 |
 
----
-
 ## 使用場面
 
 | タスク | 推奨アーキテクチャ |
@@ -306,8 +290,6 @@ print("EfficientNet-B0:", count_params(tv_models.efficientnet_b0(weights=None)),
 | 物体検出のバックボーン | ResNet-50, EfficientNet |
 | 医療画像（少データ） | ResNet-18 + 転移学習 |
 | 教育・プロトタイプ | ResNet-18 または ResNet-34 |
-
----
 
 ## 参考文献
 

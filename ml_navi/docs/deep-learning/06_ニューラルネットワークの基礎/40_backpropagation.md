@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > バックプロパゲーションは、連鎖律（Chain Rule）を用いて、損失関数の各パラメータに対する勾配を出力層から入力層に向かって逆方向に伝播させ、効率的に計算するアルゴリズムである。
 
----
-
 ## 連鎖律（Chain Rule）
 
 合成関数の微分の基礎となる連鎖律：
@@ -28,8 +26,6 @@ $$
 \frac{\partial L}{\partial w^{(1)}} = \frac{\partial L}{\partial a^{(3)}} \cdot \frac{\partial a^{(3)}}{\partial z^{(3)}} \cdot \frac{\partial z^{(3)}}{\partial a^{(2)}} \cdot \frac{\partial a^{(2)}}{\partial z^{(2)}} \cdot \frac{\partial z^{(2)}}{\partial w^{(2)}} \cdots
 $$
 
----
-
 ## 計算グラフによる理解
 
 計算グラフは計算の依存関係を有向グラフで表現したものである。順伝播で値を計算し、逆伝播で勾配を伝播させる。
@@ -38,8 +34,6 @@ $$
 順伝播:  x → [×w] → z → [ReLU] → a → [×W₂] → y → [Loss] → L
 逆伝播:  ∂L/∂x ← ∂L/∂z ← ∂L/∂a ← ∂L/∂y ← ∂L/∂L(=1)
 ```
-
----
 
 ## NumPy によるバックプロパゲーションの手動実装
 
@@ -163,8 +157,6 @@ for epoch in range(1, 1001):
         print(f"Epoch {epoch:4d} | Loss: {loss:.4f} | Preds: {preds}")
 ```
 
----
-
 ## PyTorch の自動微分（autograd）
 
 PyTorch は計算グラフを動的に構築し、`backward()` を呼ぶだけで自動的に勾配を計算する。
@@ -242,8 +234,6 @@ for name, param in net.named_parameters():
         print(f"{name}: grad.norm={param.grad.norm().item():.6f}")
 ```
 
----
-
 ## バックプロパゲーションの計算量
 
 | フェーズ | 計算量 | メモリ |
@@ -254,8 +244,6 @@ for name, param in net.named_parameters():
 
 $W$: ネットワークのパラメータ総数
 
----
-
 ## よくある問題と対策
 
 | 問題 | 原因 | 対策 |
@@ -265,13 +253,9 @@ $W$: ネットワークのパラメータ総数
 | NaN の発生 | ゼロ除算・log(0) | 数値安定化・eps 追加 |
 | メモリ不足 | 中間値の保存 | Gradient Checkpointing |
 
----
-
 ## 使用場面
 
 バックプロパゲーションはニューラルネットワークの学習に必須のアルゴリズムであり、すべての深層学習モデルの学習プロセスの基盤である。PyTorch や TensorFlow などのフレームワークはこれを自動微分（autograd）として内部に組み込んでいる。手動実装の価値は理解の深化にあり、デバッグやカスタム損失関数の実装に役立つ。
-
----
 
 ## 参考文献
 

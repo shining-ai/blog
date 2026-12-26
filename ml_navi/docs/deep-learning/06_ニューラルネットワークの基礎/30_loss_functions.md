@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > 損失関数（コスト関数）は、モデルの予測 $\hat{y}$ と真の値 $y$ との乖離を測るスカラー値を返す関数である。学習アルゴリズムはこの値を勾配降下法によって最小化することで、モデルのパラメータを最適化する。
 
----
-
 ## 回帰タスクの損失関数
 
 ### MSE（平均二乗誤差）
@@ -47,8 +45,6 @@ $$
 - MSE と MAE のハイブリッド
 - $\delta$ 内は MSE、外は MAE の性質を持つ
 
----
-
 ## 分類タスクの損失関数
 
 ### Binary Cross Entropy（2値分類）
@@ -77,8 +73,6 @@ $$
 - $(1 - p_t)^\gamma$: 簡単なサンプルの重みを下げるフォーカスパラメータ
 - $\gamma = 0$ のとき通常の Cross Entropy と等価
 - 物体検出（RetinaNet）で導入
-
----
 
 ## Python 実装
 
@@ -190,8 +184,6 @@ focal = FocalLoss(alpha=0.25, gamma=2.0)
 print(f"Focal Loss:             {focal(logits_bin, labels_bin.long()):.4f}")
 ```
 
----
-
 ## 損失関数の可視化
 
 ```python
@@ -252,8 +244,6 @@ plot_regression_losses()
 plot_focal_loss()
 ```
 
----
-
 ## タスクに合わせた損失関数の選択指針
 
 | タスク | 推奨損失関数 | 備考 |
@@ -266,8 +256,6 @@ plot_focal_loss()
 | 確率分布の回帰 | KL Divergence | VAE, 知識蒸留 |
 | ランキング | Contrastive / Triplet | 類似度学習 |
 
----
-
 ## 使用場面
 
 | シナリオ | 損失関数 |
@@ -278,8 +266,6 @@ plot_focal_loss()
 | 物体検出（背景が多い） | Focal Loss |
 | 生成モデルの再構成損失 | MSE または BCE |
 | 言語モデルの次トークン予測 | CrossEntropyLoss |
-
----
 
 ## 参考文献
 

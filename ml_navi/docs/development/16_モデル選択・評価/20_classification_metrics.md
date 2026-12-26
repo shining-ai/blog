@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > 分類の評価指標とは、予測ラベルと真のラベルを比較し、モデルの性能を定量化する尺度の総称である。タスクの目的（見逃しを最小化したいか、誤報を最小化したいかなど）に応じて、適切な指標を選択することが重要である。
 
----
-
 ## 混同行列（Confusion Matrix）
 
 すべての分類指標の基礎となる表。予測と実際の値の対応を4つのセルで表す。
@@ -97,8 +95,6 @@ tn, fp, fn, tp = plot_confusion_matrix(y_test, y_pred,
 | FP（False Positive） | 陽性と予測したが、実際は陰性（偽アラーム） |
 | FN（False Negative） | 陰性と予測したが、実際は陽性（見逃し） |
 
----
-
 ## 基本的な分類指標
 
 ```python
@@ -148,8 +144,6 @@ print("\n分類レポート:")
 print(classification_report(y_test, y_pred, target_names=data.target_names))
 ```
 
----
-
 ## ROC 曲線と AUC
 
 ROC 曲線は、閾値を変化させながら TPR（再現率）対 FPR をプロットしたもの。AUC（Area Under the Curve）は確率スコアの品質を表す。
@@ -187,8 +181,6 @@ def plot_roc_curve(y_true, y_prob, model_name='モデル'):
 
 auc, opt_threshold = plot_roc_curve(y_test, y_prob)
 ```
-
----
 
 ## PR 曲線と AP
 
@@ -231,8 +223,6 @@ def plot_pr_curve(y_true, y_prob, model_name='モデル'):
 ap, best_thresh = plot_pr_curve(y_test, y_prob)
 ```
 
----
-
 ## 閾値の調整と影響
 
 ```python
@@ -264,8 +254,6 @@ def plot_threshold_analysis(y_true, y_prob):
 
 plot_threshold_analysis(y_test, y_prob)
 ```
-
----
 
 ## 多クラス分類への拡張
 
@@ -304,8 +292,6 @@ for avg in ['micro', 'macro', 'weighted']:
 | macro | 各クラスのスコアを単純平均 | クラスを均等に扱いたい場合 |
 | weighted | サンプル数で重み付け平均 | クラス不均衡がある場合 |
 
----
-
 ## 指標の選択ガイド
 
 ```python
@@ -329,16 +315,12 @@ for s in scenarios:
     print(f"  {s}: {recommend_metric(s)}")
 ```
 
----
-
 ## 使用場面
 
 - **医療診断**: 見逃し（FN）のコストが高いため、再現率（感度）と AUC-ROC を重視
 - **スパム検知**: 誤検知（FP）のコストを下げるため、適合率を重視
 - **詐欺検知**: 不均衡データのため、AP（Average Precision）や AUC-ROC を使う
 - **レコメンデーション**: Precision@K や Recall@K（ランキング指標）が使われることも多い
-
----
 
 ## 参考文献
 

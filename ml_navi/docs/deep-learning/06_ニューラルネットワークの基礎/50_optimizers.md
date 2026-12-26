@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > 最適化アルゴリズム（オプティマイザ）は、損失関数の勾配情報を用いてニューラルネットワークのパラメータを反復的に更新し、損失を最小化する手順である。単純な勾配降下法から、学習率を適応的に調整する高度な手法まで多様なアルゴリズムが存在する。
 
----
-
 ## 主要な最適化アルゴリズム一覧
 
 | アルゴリズム | 特徴 | 主な用途 |
@@ -24,8 +22,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | Adam | Momentum + RMSprop | 汎用的（最も広く使用） |
 | AdamW | Adam + 正しい重み減衰 | Transformer 系 |
 | Lion | 符号ベースの更新 | 大規模モデル |
-
----
 
 ## 各アルゴリズムの詳細
 
@@ -94,8 +90,6 @@ $$
 - 通常の Adam は L2 正則化が適応学習率と相互作用する問題がある
 - AdamW は重み減衰を勾配更新と分離
 - Transformer・BERT・GPT 系モデルの標準
-
----
 
 ## Python 実装
 
@@ -220,8 +214,6 @@ for name, opt in optimizers.items():
           f"損失={rosenbrock(final[0], final[1]):.6f}")
 ```
 
----
-
 ## PyTorch での実装
 
 ```python
@@ -327,8 +319,6 @@ for epoch in range(1, 21):
         print(f"Epoch {epoch:2d} | Loss: {total_loss/len(loader):.4f} | LR: {current_lr:.6f}")
 ```
 
----
-
 ## 学習率スケジューリングの比較
 
 | スケジューラ | 特徴 | 推奨場面 |
@@ -340,8 +330,6 @@ for epoch in range(1, 21):
 | OneCycleLR | ウォームアップ後に減衰 | FastAI スタイル |
 | Linear Warmup + Cosine | Transformer の標準 | BERT/GPT 系 |
 
----
-
 ## 使用場面
 
 | タスク | 推奨オプティマイザ |
@@ -352,8 +340,6 @@ for epoch in range(1, 21):
 | GAN の学習 | Adam（低い β₁=0.5 など） |
 | 強化学習 | Adam または RMSprop |
 | 一般的な深層学習 | AdamW（デフォルト推奨） |
-
----
 
 ## 参考文献
 

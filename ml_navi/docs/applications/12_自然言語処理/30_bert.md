@@ -19,8 +19,6 @@ BERTの特徴をBERTより前の手法と比較します。
 | 事前学習タスク | 言語モデル | 言語モデル | MLM + NSP |
 | パラメータ数 | 94M | 117M | 110M〜340M |
 
----
-
 ## 事前学習タスク
 
 ### マスク言語モデル（MLM: Masked Language Model）
@@ -121,8 +119,6 @@ for sent1, sent2 in examples:
     print(f"  連続確率: {is_next:.4f} → {label}")
 ```
 
----
-
 ## BERTのアーキテクチャ
 
 ```python
@@ -185,8 +181,6 @@ print(f"  [SEP]: {tokenizer.sep_token_id} (文の区切り)")
 print(f"  [MASK]: {tokenizer.mask_token_id} (マスク)")
 print(f"  [PAD]: {tokenizer.pad_token_id} (パディング)")
 ```
-
----
 
 ## ファインチューニング
 
@@ -291,8 +285,6 @@ print(f"学習データ数: {len(train_dataset)}")
 print(f"検証データ数: {len(val_dataset)}")
 ```
 
----
-
 ## パイプラインAPIを使った簡易実装
 
 ```python
@@ -348,8 +340,6 @@ for question in questions:
     print(f"  A: {result['answer']} (score: {result['score']:.4f})")
 ```
 
----
-
 ## BERTの派生モデル
 
 | モデル | 特徴 | パラメータ数 |
@@ -361,8 +351,6 @@ for question in questions:
 | ALBERT | パラメータ共有で大幅圧縮 | 12M |
 | DeBERTa | Disentangled Attentionで改善 | 184M |
 | XLM-R | 多言語対応（100言語） | 270M |
-
----
 
 ## 使用場面
 
@@ -379,8 +367,6 @@ for question in questions:
 - エポック数: 3〜5 程度（過学習に注意）
 - バッチサイズ: メモリに応じて 16〜32
 - Warmup: 全ステップの 10% 程度
-
----
 
 ## 参考文献
 

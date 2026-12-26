@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > RNN（Recurrent Neural Network：再帰型ニューラルネットワーク）とは、**前の時刻の出力を次の時刻の入力に再帰的に利用する**ことで、系列データ（時系列・文章・音声など）を処理するニューラルネットワークである。隠れ状態（Hidden State）がこれまでの文脈情報を保持する「メモリ」の役割を果たす。
 
----
-
 ## 隠れ状態の仕組み
 
 RNN の基本的な計算は以下の通りである。
@@ -32,8 +30,6 @@ y_t = W_hy × h_t + b_y
   W_hy   : 隠れ→出力の重み行列
 ```
 
----
-
 ## 展開グラフ（Unrolled Graph）
 
 RNN は時間方向に「展開」して表現できる。各時刻で同じ重みを共有している点が特徴である。
@@ -50,8 +46,6 @@ y_1      y_2      y_3      y_4
 h_0 → h_1 → h_2 → h_3 → h_4（隠れ状態の伝播）
 ```
 
----
-
 ## RNN の入出力パターン
 
 | パターン | 概要 | 応用例 |
@@ -60,8 +54,6 @@ h_0 → h_1 → h_2 → h_3 → h_4（隠れ状態の伝播）
 | many-to-one | 系列入力 → 1出力 | 感情分析、文章分類 |
 | many-to-many（同期） | 系列入力 → 系列出力（同長） | 品詞タグ付け |
 | many-to-many（非同期） | 系列入力 → 系列出力（異長） | 機械翻訳 |
-
----
 
 ## BPTT（Backpropagation Through Time）
 
@@ -81,8 +73,6 @@ RNN の学習では、展開したグラフ全体に対して誤差逆伝播を�
 ### Truncated BPTT
 
 長い系列では計算コストと勾配消失の問題があるため、一定のステップ数ごとに勾配の流れを切り詰める手法。
-
----
 
 ## 長期依存の問題と勾配消失
 
@@ -115,8 +105,6 @@ W_hh のスペクトル半径 > 1 → 勾配が爆発
 | 勾配消失 | LSTM/GRU、残差接続、勾配クリッピング |
 | 勾配爆発 | 勾配クリッピング（gradient clipping） |
 | 長期依存 | LSTM/GRU、Attention 機構、Transformer |
-
----
 
 ## PyTorch による実装
 
@@ -289,8 +277,6 @@ class LanguageModelRNN(nn.Module):
         return generated
 ```
 
----
-
 ## 使用場面
 
 - **言語モデル**: 文字・単語レベルのテキスト生成
@@ -298,8 +284,6 @@ class LanguageModelRNN(nn.Module):
 - **音声認識**: 音響特徴量の系列処理
 - **機械翻訳の前身**: Seq2Seq モデルのエンコーダ・デコーダ
 - **楽曲生成**: MIDI データの系列生成
-
----
 
 ## 参考文献
 

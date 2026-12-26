@@ -12,8 +12,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > 回帰の評価指標とは、数値予測モデルの予測値 $\hat{y}$ と実際値 $y$ の差（残差）を要約した統計量である。外れ値への感度・スケールへの依存性・解釈しやすさなど、それぞれに異なる特性があるため、目的に応じた選択が求められる。
 
----
-
 ## サンプルデータの準備
 
 ```python
@@ -60,8 +58,6 @@ for name, model in models.items():
 y_pred = predictions['ランダムフォレスト']
 ```
 
----
-
 ## MAE（平均絶対誤差）
 
 $$\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|$$
@@ -81,8 +77,6 @@ print(f"手動計算: {mae_manual:.4f}")
 - 外れ値に頑健（絶対値なので大きな誤差を二乗しない）
 - 元のデータと同じ単位で解釈できる
 - 常に 0 以上、小さいほど良い
-
----
 
 ## MSE / RMSE（平均二乗誤差 / 二乗平均平方根誤差）
 
@@ -106,8 +100,6 @@ if ratio > 1.5:
 else:
     print("→ 比率が低い：外れ値は少ない")
 ```
-
----
 
 ## R²（決定係数）
 
@@ -133,8 +125,6 @@ p = X_test.shape[1]
 r2_adj = 1 - (1 - r2) * (n - 1) / (n - p - 1)
 print(f"\n調整済み R²: {r2_adj:.4f} (特徴量数={p} のペナルティを考慮)")
 ```
-
----
 
 ## MAPE（平均絶対パーセント誤差）
 
@@ -163,8 +153,6 @@ def smape(y_true, y_pred):
 
 print(f"SMAPE: {smape(y_test, y_pred):.2f}%")
 ```
-
----
 
 ## 全指標の比較
 
@@ -198,8 +186,6 @@ df_results = pd.DataFrame(results)
 print("全モデルの比較:")
 print(df_results.to_string(index=False))
 ```
-
----
 
 ## 残差分析
 
@@ -291,8 +277,6 @@ def plot_predicted_vs_actual(y_true, y_pred, model_name='モデル'):
 plot_predicted_vs_actual(y_test, y_pred, 'ランダムフォレスト')
 ```
 
----
-
 ## 指標の選択ガイド
 
 | 状況 | 推奨指標 | 理由 |
@@ -304,16 +288,12 @@ plot_predicted_vs_actual(y_test, y_pred, 'ランダムフォレスト')
 | 複数モデルの比較 | R², RMSE | スケール不変性・解釈容易性 |
 | 時系列予測 | MAPE, SMAPE, RMSE | 相対誤差が実務に馴染みやすい |
 
----
-
 ## 使用場面
 
 - **不動産価格予測**: RMSE と MAPE を併用（金額の誤差と相対誤差の両方を把握）
 - **需要予測**: MAPE が業務部門への報告指標として使いやすい
 - **医療データ**: 残差分析でモデルの仮定（正規性・等分散性）を確認する
 - **モデル選択時**: 複数のモデルを R² と RMSE で比較し、残差分析で最終判断
-
----
 
 ## 参考文献
 

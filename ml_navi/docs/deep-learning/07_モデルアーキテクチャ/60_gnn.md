@@ -18,8 +18,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | GIN（Graph Isomorphism Network）| WL テスト同等の表現力 | グラフ分類 |
 | MPNN（Message Passing NN）| メッセージパッシングの一般化フレームワーク | 分子特性予測 |
 
----
-
 ## グラフデータの表現
 
 グラフ `G = (V, E)` はノード集合 V とエッジ集合 E からなる。
@@ -66,8 +64,6 @@ print("\n正規化済み隣接行列:")
 print(np.round(A_norm, 3))
 ```
 
----
-
 ## メッセージパッシング
 
 GNN の中核はメッセージパッシング機構。各ノードは近傍ノードからメッセージを受け取り自身の表現を更新する。
@@ -98,8 +94,6 @@ class MessagePassingLayer(nn.Module):
         h = self.W_self(x) + self.W_neigh(agg_neigh) + self.bias
         return F.relu(h)                           # (N, out_dim)
 ```
-
----
 
 ## GCN（Graph Convolutional Network）
 
@@ -157,8 +151,6 @@ gcn = GCN(in_features=F_in, hidden_dim=32, num_classes=n_class)
 out = gcn(x_feat, adj_norm)
 print("GCN 出力 shape:", out.shape)   # (10, 4)
 ```
-
----
 
 ## PyTorch Geometric による実装
 
@@ -220,8 +212,6 @@ print(data)
 # Data(x=[6, 9], edge_index=[2, 10], y=[1])
 ```
 
----
-
 ## 主な応用
 
 | 分野 | タスク | 手法 |
@@ -232,8 +222,6 @@ print(data)
 | 交通予測 | 速度・渋滞予測 | ST-GCN |
 | 異常検知 | 不正取引検知 | GNN + 対照学習 |
 
----
-
 ## 使用場面
 
 - 分子の物理化学的特性（溶解度・毒性）の予測
@@ -241,8 +229,6 @@ print(data)
 - 引用ネットワークでの論文分類
 - 交通ネットワークの流量予測
 - タンパク質間相互作用ネットワークの解析
-
----
 
 ## 参考文献
 

@@ -10,8 +10,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 > オートエンコーダ（Autoencoder）とは、**入力データを低次元の潜在表現に圧縮（エンコード）し、その潜在表現から元の入力を復元（デコード）する**ことを学習するニューラルネットワークである。ラベルを必要とせず自己教師あり学習の一種であり、次元削減、特徴抽出、異常検知、ノイズ除去などに活用される。
 
----
-
 ## エンコーダ・ボトルネック・デコーダ構造
 
 ```
@@ -33,8 +31,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 ボトルネック層の次元数 d を入力次元 n より大幅に小さくすることで、ネットワークは**データの本質的な特徴のみを保持する圧縮表現**を学習する。
 
----
-
 ## オートエンコーダの種類
 
 | 種類 | 概要 | 主な用途 |
@@ -45,8 +41,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | Contractive AE | 局所的ロバスト性を正則化 | 頑健な特徴抽出 |
 | Variational AE (VAE) | 潜在空間を確率分布とする | 生成モデル（別記事参照） |
 | Masked AE | 入力の一部をマスクして復元 | BERT、MAE 等の自己教師あり学習 |
-
----
 
 ## 次元削減としてのオートエンコーダ
 
@@ -59,8 +53,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 | 計算 | 固有値分解 | 勾配法 |
 | 表現力 | 低い | 高い |
 | 解釈性 | 高い | 低い |
-
----
 
 ## ノイズ除去オートエンコーダ（Denoising AE）
 
@@ -76,8 +68,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
   - ノイズに対して頑健な潜在表現を学習
   - 通常の AE より汎化性能が高い
 ```
-
----
 
 ## PyTorch による実装
 
@@ -277,8 +267,6 @@ features, labels = extract_features(trained_model, train_loader, device)
 print(f"特徴量: {features.shape}")  # [60000, 32]
 ```
 
----
-
 ## 異常検知への応用
 
 ```python
@@ -305,8 +293,6 @@ def detect_anomalies(model, data_loader, threshold_percentile=95):
     return threshold
 ```
 
----
-
 ## 使用場面
 
 - **次元削減・可視化**: 高次元データの 2D/3D 可視化（t-SNE の前処理）
@@ -314,8 +300,6 @@ def detect_anomalies(model, data_loader, threshold_percentile=95):
 - **ノイズ除去**: 画像・音声のノイズ除去処理
 - **推薦システム**: 協調フィルタリングの特徴表現
 - **事前学習**: ラベルなしデータで表現を学習し、下流タスクに活用
-
----
 
 ## 参考文献
 
