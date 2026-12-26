@@ -25,8 +25,6 @@ Faster R-CNN は、候補を選ぶ段階（工程2）と、判定して直す段
 
 合わせて、出力は 7×7×30 になります。その後の版では、細かさの違う複数の特徴マップを使うなどの改良で、小さな物体も見つけやすくなりました。NMS を使わない版もあります。
 
----
-
 ## YOLO を学習する
 
 `ultralytics` を使うと、短いコードで学習できます。ここでは動作確認用の小さなデータセット `coco8`（8枚）を使うので、すぐに試せます。
@@ -43,13 +41,11 @@ model.train(data="coco8.yaml", epochs=1, imgsz=320)
 
 8枚を1回学習するだけなので、精度は上がりません。流れの確認用です。なお、`ultralytics` は AGPL-3.0 ライセンスなので、製品やサービスに組み込む場合は条件を確認してください。
 
----
-
 ## 参考文献
 
-- Redmon, J., et al. (2016). "You Only Look Once: Unified, Real-Time Object Detection." *CVPR*.
-- Redmon, J., & Farhadi, A. (2018). "YOLOv3: An Incremental Improvement." *arXiv:1804.02767*.
-- Ge, Z., et al. (2021). "YOLOX: Exceeding YOLO Series in 2021." *arXiv:2107.08430*.
-- Wang, A., et al. (2024). "YOLOv10: Real-Time End-to-End Object Detection." *NeurIPS*.
+- Redmon, J., et al. (2016). ["You Only Look Once: Unified, Real-Time Object Detection."](https://arxiv.org/abs/1506.02640) *CVPR*.
+- Redmon, J., & Farhadi, A. (2018). ["YOLOv3: An Incremental Improvement."](https://arxiv.org/abs/1804.02767) *arXiv:1804.02767*.
+- Ge, Z., et al. (2021). ["YOLOX: Exceeding YOLO Series in 2021."](https://arxiv.org/abs/2107.08430) *arXiv:2107.08430*.
+- Wang, A., et al. (2024). ["YOLOv10: Real-Time End-to-End Object Detection."](https://arxiv.org/abs/2405.14458) *NeurIPS*.
 
 <AffiliateBanner site="ml_intro" />

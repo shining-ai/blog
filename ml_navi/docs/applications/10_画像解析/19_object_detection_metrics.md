@@ -8,8 +8,6 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 物体検出の精度は、「クラスが合っているか」と「枠の位置が合っているか」の両方で測ります。そのための代表的な指標が **mAP（mean Average Precision）** です。
 
----
-
 ## 正解かどうかの判定
 
 次の両方を満たす検出を「正解」とします。
