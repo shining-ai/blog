@@ -264,6 +264,12 @@
   box-shadow: var(--custom-card-shadow);
 }
 
+/* 画面が広いときも、図は中央に置く */
+.markdown p > img:only-child {
+  display: block;
+  margin: 0 auto;
+}
+
 /* ============================
    コードブロック
    ============================ */
@@ -311,7 +317,7 @@
 .markdown table {
   display: table;
   width: 100%;
-  table-layout: fixed;
+  table-layout: auto; /* 列の幅を文章の長さに合わせる */
   border-collapse: collapse;
   border-radius: 6px;
   box-shadow: var(--custom-card-shadow);
@@ -336,6 +342,23 @@
   text-align: left;
   word-break: break-word;
   overflow-wrap: break-word;
+}
+
+/* スマホでは、列の多い表がはみ出さないように余白を詰める */
+@media (max-width: 996px) {
+  .markdown table th,
+  .markdown table td {
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+  }
+}
+
+/* 画面が広いときは、英単語の途中で改行しない（狭い幅では表がはみ出すため除く） */
+@media (min-width: 1400px) {
+  .markdown table th,
+  .markdown table td {
+    word-break: normal;
+  }
 }
 
 .markdown table tr:nth-child(even) td {
@@ -446,28 +469,57 @@ article.margin-top--md {
   font-weight: 600;
 }
 
+/* 目次の開閉（src/theme/DocItem/TOC/Desktop） */
+.toc-panel {
+  position: sticky;
+  top: calc(var(--ifm-navbar-height) + 1rem);
+}
+
+.toc-panel__toggle {
+  display: block;
+  margin: 0 0 0.5rem auto;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--custom-card-border);
+  border-radius: 6px;
+  background-color: var(--ifm-color-primary-lightest);
+  color: var(--ifm-color-primary);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.toc-panel__toggle:hover {
+  background-color: var(--ifm-color-primary-lighter);
+}
+
+.toc-panel .theme-doc-toc-desktop {
+  position: static;
+  max-height: calc(100vh - var(--ifm-navbar-height) - 5rem);
+}
+
+@media (max-width: 996px) {
+  .toc-panel {
+    display: none;
+  }
+}
+
 @media (min-width: 997px) {
-  /* TOC幅をサイドバーの開閉に関わらず固定する */
-  .col:has(> .theme-doc-toc-desktop) {
+  /* 記事を画面の幅いっぱいに広げる（4K などで片側に寄るのを防ぐ） */
+  aside.theme-doc-sidebar-container ~ main > .container {
+    max-width: none !important;
+  }
+  /* 目次の列は幅を固定し、残りをすべて記事に使う */
+  .col:has(> .toc-panel) {
     flex: 0 0 18rem !important;
     max-width: 18rem !important;
   }
-  /* コンテンツ列は残りのスペースを埋める（75%固定を解除） */
-  .row:has(.theme-doc-toc-desktop) > .col:not(:has(.theme-doc-toc-desktop)) {
+  .col:has(> .toc-panel--collapsed) {
+    flex-basis: 4rem !important;
+    max-width: 4rem !important;
+  }
+  .row:has(> .col > .toc-panel) > .col:not(:has(> .toc-panel)) {
     flex: 1 1 0 !important;
-    max-width: calc(100% - 18rem) !important;
+    max-width: none !important;
     min-width: 0 !important;
-  }
-  /* サイドバー開閉時のTOCスライドを防ぐ：コンテナを右揃えにする */
-  aside.theme-doc-sidebar-container ~ main > .container {
-    margin-left: auto !important;
-    margin-right: 0 !important;
-  }
-  /* TOCをビューポート右端に固定してサイドバー開閉の影響を受けないようにする */
-  .theme-doc-toc-desktop {
-    position: fixed !important;
-    right: 0;
-    width: 18rem;
   }
 }
 
