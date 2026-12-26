@@ -270,6 +270,29 @@
   margin: 0 auto;
 }
 
+/* 出典つきの図：出典は小さい文字で、図の右端にそろえる */
+.markdown .figure-with-source {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto var(--ifm-paragraph-margin-bottom);
+}
+
+.markdown .figure-with-source p {
+  margin-bottom: 0;
+}
+
+.markdown .figure-with-source figcaption {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: right;
+  color: #5b6475;
+}
+
+[data-theme='dark'] .markdown .figure-with-source figcaption {
+  color: #c3c3c3;
+}
+
 /* ============================
    コードブロック
    ============================ */

@@ -3,6 +3,7 @@ import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import remarkBreaks from './src/remark/breaks';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -51,7 +52,7 @@ const config: Config = {
                 : item,
             );
           },
-          remarkPlugins: [remarkMath],
+          remarkPlugins: [remarkMath, remarkBreaks],
           rehypePlugins: [rehypeKatex],
         },
         theme: {
