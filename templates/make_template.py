@@ -2,8 +2,10 @@
 
 使い方: python3 templates/make_template.py
 配色・サイズ・保存方法は .claude/skills/slides のルールに従う。
+実際の結果や写真を使う図は、同じ配色の figure.py で作る。
 """
 import copy
+import uuid
 from pathlib import Path
 
 from lxml import etree
@@ -27,9 +29,11 @@ GRAY = RGBColor(0x88, 0x88, 0x88)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 
 FONT = "Meiryo"
-W, H = 59.14, 33.26          # cm（固定）
+W, H = 59.14, 28.86          # cm（幅は固定。高さは図に合わせて変えてよい）
 MARGIN = 1.5
-TITLE_BAR_H = 3.5
+MESSAGE_H = 2.7              # 上端の「伝えることを1行で」の帯
+CONTENT_TOP = MESSAGE_H + 1.0  # 帯の下から図を置く
+MESSAGE_SIZE = 30
 
 THEME_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme'
 DML_NS = 'http://schemas.openxmlformats.org/drawingml/2006/main'
@@ -145,21 +149,39 @@ def arrow(slide, x1, y1, x2, y2, color=MAIN, width=4, head=True, dash=False):
     return c
 
 
-def new_slide(prs, title):
+def new_slide(prs, name):
+    """name はパターン名。図には出さず、スライドのノートとセクション名に入れる。"""
     layout = prs.slide_layouts.get_by_name("Title Only")
     s = prs.slides.add_slide(layout)
-    s.shapes.title.text = title
+    s.notes_slide.notes_text_frame.text = name
     return s
 
 
 def summary(slide, text):
-    """タイトル直下の要約帯（1画像 = 1メッセージ）。"""
-    box(slide, MARGIN, TITLE_BAR_H + 0.8, W - MARGIN * 2, 2.6, fill=SUB_PALE,
-        line=SUB, text=text, size=22, align=PP_ALIGN.LEFT, line_w=1.5)
-    box(slide, MARGIN, TITLE_BAR_H + 0.8, 0.35, 2.6, fill=MAIN)
+    """上端の帯に、この図で伝えることを1行で書く（1画像 = 1メッセージ）。"""
+    slide.shapes.title.text = text
 
 
-CONTENT_TOP = TITLE_BAR_H + 0.8 + 2.6 + 1.2   # 要約帯の下から図を置く
+def add_sections(prs):
+    """パターン名のセクションを付け、スライド一覧で探せるようにする。"""
+    ns = 'http://schemas.microsoft.com/office/powerpoint/2010/main'
+    root = prs.part._element
+    ext_lst = root.find(qn('p:extLst'))
+    if ext_lst is None:
+        ext_lst = etree.SubElement(root, qn('p:extLst'))
+    uri = '{521415D9-36F7-43E2-AB2F-B90AF26B5E84}'
+    for old in ext_lst.findall(qn('p:ext')):         # 作り直すときに二重にしない
+        if old.get('uri') == uri:
+            ext_lst.remove(old)
+    ext = etree.SubElement(ext_lst, qn('p:ext'))
+    ext.set('uri', uri)
+    sec_lst = etree.SubElement(ext, f'{{{ns}}}sectionLst', nsmap={'p14': ns})
+    for slide, sld_id in zip(prs.slides, prs.slides._sldIdLst):
+        sec = etree.SubElement(sec_lst, f'{{{ns}}}section')
+        sec.set('name', slide.notes_slide.notes_text_frame.text)
+        sec.set('id', '{%s}' % str(uuid.uuid5(uuid.NAMESPACE_URL, sec.get('name'))).upper())
+        ids = etree.SubElement(sec, f'{{{ns}}}sldIdLst')
+        etree.SubElement(ids, f'{{{ns}}}sldId').set('id', str(sld_id.id))
 
 
 # ---- スライドマスターの設定 ----
@@ -172,14 +194,15 @@ def setup_master(prs):
     master.background.fill.solid()
     master.background.fill.fore_color.rgb = WHITE
 
-    # 上部のタイトル帯（ナビバーと同じ青）を一時スライドで作りマスターへ移植
+    # 上端の淡い帯を一時スライドで作りマスターへ移植。記事の青い見出しと重なって
+    # 見えるので、青いタイトル帯は付けない
     tmp = prs.slides.add_slide(prs.slide_layouts.get_by_name("Blank"))
-    band = tmp.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Cm(W), Cm(TITLE_BAR_H))
+    band = tmp.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Cm(W), Cm(MESSAGE_H))
     band.fill.solid()
-    band.fill.fore_color.rgb = MAIN
+    band.fill.fore_color.rgb = SUB_PALE
     band.line.fill.background()
     band.shadow.inherit = False
-    band.name = "TitleBar"
+    band.name = "MessageBand"
     sp_tree = master.shapes._spTree
     sp_tree.insert(2, copy.deepcopy(band._element))   # 背面（プレースホルダーより前）
     # 一時スライドを削除
@@ -187,21 +210,21 @@ def setup_master(prs):
     prs.part.drop_rel(sld_id.rId)
     prs.slides._sldIdLst.remove(sld_id)
 
-    # タイトルプレースホルダーを帯の中へ
+    # タイトルプレースホルダーを帯の中へ（1行のメッセージ欄として使う）
     for ph in master.placeholders:
         t = ph.placeholder_format.type
         if t == 1:  # TITLE
-            ph.left, ph.top = Cm(MARGIN), Cm(0.3)
-            ph.width, ph.height = Cm(W - MARGIN * 2), Cm(TITLE_BAR_H - 0.6)
+            ph.left, ph.top = Cm(MARGIN), Cm(0)
+            ph.width, ph.height = Cm(W - MARGIN * 2), Cm(MESSAGE_H)
             ph.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
         elif t == 2:  # BODY
-            ph.left, ph.top = Cm(MARGIN), Cm(TITLE_BAR_H + 1.0)
-            ph.width, ph.height = Cm(W - MARGIN * 2), Cm(H - TITLE_BAR_H - 2.5)
+            ph.left, ph.top = Cm(MARGIN), Cm(CONTENT_TOP)
+            ph.width, ph.height = Cm(W - MARGIN * 2), Cm(H - CONTENT_TOP - MARGIN)
 
-    # テキストスタイル（タイトル: 白 32pt 太字 左寄せ / 本文: 24pt）
+    # テキストスタイル（メッセージ: 30pt 左寄せ / 本文: 24pt）
     tx = master._element.find(qn('p:txStyles'))
     specs = {
-        'p:titleStyle': (3200, 'FFFFFF', True),
+        'p:titleStyle': (MESSAGE_SIZE * 100, '333333', False),
         'p:bodyStyle': (2400, '333333', False),
         'p:otherStyle': (2000, '333333', False),
     }
@@ -243,7 +266,8 @@ def setup_master(prs):
 
 # ---- サンプルスライド ----
 def slide_guide(prs):
-    s = new_slide(prs, "【使い方】カラーパレットとルール（このスライドは削除して使う）")
+    s = new_slide(prs, "使い方とカラーパレット")
+    summary(s, "使い方とカラーパレット（このスライドは削除して使う）")
     colors = [
         (MAIN, "メイン", "#013CA6", WHITE),
         (SUB, "補助", "#BDE4FC", TEXT),
@@ -257,21 +281,69 @@ def slide_guide(prs):
     cw = (W - MARGIN * 2 - gap * (n - 1)) / n
     for i, (rgb, name, hexv, fg) in enumerate(colors):
         x = MARGIN + i * (cw + gap)
-        box(s, x, TITLE_BAR_H + 1.5, cw, 5.0, fill=rgb, line=SUB, text=name,
+        box(s, x, CONTENT_TOP + 0.3, cw, 5.0, fill=rgb, line=SUB, text=name,
             size=24, color=fg, bold=True, line_w=1)
-        label(s, x, TITLE_BAR_H + 6.8, cw, 1.5, hexv, size=20, color=TEXT,
+        label(s, x, CONTENT_TOP + 5.5, cw, 1.5, hexv, size=20, color=TEXT,
               align=PP_ALIGN.CENTER)
     rules = (
-        "● サイズは 59.14cm × 33.26cm 固定。背景は白\n"
-        "● 1画像 = 1メッセージ。タイトル帯の下に要約を1行で書く\n"
-        "● 文字サイズ: タイトル 32pt / 見出し 24〜28pt / 本文 20pt 以上\n"
+        "● 幅は 59.14cm 固定。高さは図に合わせて詰める。背景は白\n"
+        "● 1画像 = 1メッセージ。上端の淡い帯に、伝えることを1行で書く（青いタイトル帯は付けない）\n"
+        "● 文字サイズ: 上端の1行 30pt / 見出し 24〜32pt / 本文 20pt 以上\n"
         "● 色はメインの青を中心に。成功=緑、注意=赤、強調=黄は「ここだけ」に使う\n"
         "● 流れは左→右。線を交差させない。手順は STEP 形式\n"
+        "● 説明用に選んだ数（「4つの候補」など）は、処理の一部だと誤解されるので書かない\n"
         "● テーマカラーにも登録済み（色の選択パレットの上段から選べる）"
     )
-    box(s, MARGIN, TITLE_BAR_H + 9.5, W - MARGIN * 2, 17.5, fill=SUB_PALE,
+    box(s, MARGIN, CONTENT_TOP + 7.8, W - MARGIN * 2, 15.8, fill=SUB_PALE,
         line=SUB, text=rules, size=24, align=PP_ALIGN.LEFT,
         anchor=MSO_ANCHOR.MIDDLE, line_w=1.5)
+
+
+def triangle(slide, cx, cy, size=2.8):
+    """右向きの三角（図と図のつなぎ）。cx, cy は中心、size は高さ。"""
+    # 上向きの三角形を90度回すので、置くときの幅と高さは回転後と逆になる
+    t = box(slide, cx - size / 2, cy - size * 0.27, size, size * 0.54,
+            fill=MAIN, shape=MSO_SHAPE.ISOSCELES_TRIANGLE)
+    t.rotation = 90
+    return t
+
+
+def slide_pair(prs):
+    s = new_slide(prs, "基本形1: 入力 → 結果")
+    summary(s, "ここに1行で要点を書く。例: 画像から、見分ける手がかりを取り出す")
+    pw, hh, foot_h = 26.4, 2.2, 2.6
+    ph = H - CONTENT_TOP - hh - foot_h - 1.0
+    for x, head, text in [(MARGIN, "入力（処理の前）", "処理の前の画像や図"),
+                          (W - MARGIN - pw, "結果（処理の後）",
+                           "実際に動かした結果の画像や図")]:
+        box(s, x, CONTENT_TOP, pw, hh, fill=MAIN, text=head, size=32,
+            color=WHITE, bold=True)
+        box(s, x, CONTENT_TOP + hh, pw, ph, fill=SUB_PALE, line=SUB, text=text,
+            size=24, color=GRAY, line_w=1.5)
+    triangle(s, W / 2, CONTENT_TOP + hh + ph / 2)
+    label(s, MARGIN, H - foot_h - 0.5, W - MARGIN * 2, foot_h,
+          "見どころや補足を1行で書く", size=30, align=PP_ALIGN.CENTER,
+          anchor=MSO_ANCHOR.MIDDLE)
+
+
+def slide_overview(prs):
+    s = new_slide(prs, "基本形2: 全体の流れ（6コマ）")
+    summary(s, "ここに1行で要点を書く。例: 1枚の写真から、物体を見つけるまでの流れ")
+    cw, gx, gy = 17.4, (W - MARGIN * 2 - 17.4 * 3) / 2, 0.6
+    ch = (H - CONTENT_TOP - 0.8 - gy) / 2
+    for i in range(6):
+        x, y = MARGIN + (i % 3) * (cw + gx), CONTENT_TOP + (i // 3) * (ch + gy)
+        box(s, x, y, cw, ch, fill=SUB_PALE)
+        box(s, x, y, cw, 1.6, fill=MAIN if i else SUB, size=28, bold=True,
+            text=f"{i}. 工程の名前" if i else "入力", color=WHITE if i else TEXT)
+        box(s, x + 2.4, y + 1.6, cw - 4.8, ch - 1.6 - 3.4, fill=WHITE, line=SUB,
+            text="途中の結果", size=20, color=GRAY, line_w=1)
+        label(s, x, y + ch - 3.3, cw, 1.3, "やることを1行で", size=22, color=MAIN,
+              bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+        label(s, x, y + ch - 2.0, cw, 1.8, "図の見方を1〜2行で", size=20,
+              align=PP_ALIGN.CENTER)
+        if i % 3 < 2:
+            triangle(s, x + cw + gx / 2, y + ch / 2, size=2.2)
 
 
 def slide_cards(prs):
@@ -626,7 +698,9 @@ def d_arch(prs):
         label(s, x + 0.6, CONTENT_TOP + 0.2, w - 1.2, 1.6, name, size=20,
               color=MAIN, bold=True)
 
+    # 縦位置は図の上端（CONTENT_TOP）からの距離で書く
     def comp(x, y, w, h, text, hl=False, light=False):
+        y += CONTENT_TOP
         box(s, x, y, w, h, fill=SUB_PALE if light else (ACCENT if hl else MAIN),
             line=SUB if light else None, text=text, size=20,
             color=TEXT if light else WHITE, bold=True,
@@ -638,24 +712,26 @@ def d_arch(prs):
             text=str(n), size=DETAIL_MIN, bold=True,
             color=ACCENT if hl else MAIN, shape=MSO_SHAPE.OVAL, line_w=2)
 
-    br = comp(2.5, 11.5, 9.5, 4.0, "ブラウザ")
-    sp = comp(2.5, 19.5, 9.5, 4.0, "スマホアプリ")
-    lb = comp(17.0, 11.0, 5.5, 13.0, "負荷\n分散")
-    a1 = comp(25.0, 10.5, 9.5, 4.5, "APサーバー1")
-    a2 = comp(25.0, 20.0, 9.5, 4.5, "APサーバー2")
-    ca = comp(41.0, 10.0, 14.0, 4.0, "キャッシュ", hl=True)
-    db = comp(41.0, 17.0, 14.0, 4.0, "DB（主）")
-    rp = comp(41.0, 24.0, 14.0, 3.0, "DB（複製）", light=True)
+    br = comp(2.5, 3.4, 9.5, 4.0, "ブラウザ")
+    sp = comp(2.5, 11.4, 9.5, 4.0, "スマホアプリ")
+    lb = comp(17.0, 2.9, 5.5, 13.0, "負荷\n分散")
+    a1 = comp(25.0, 2.4, 9.5, 4.5, "APサーバー1")
+    a2 = comp(25.0, 11.9, 9.5, 4.5, "APサーバー2")
+    ca = comp(41.0, 1.9, 14.0, 4.0, "キャッシュ", hl=True)
+    db = comp(41.0, 8.9, 14.0, 4.0, "DB（主）")
+    rp = comp(41.0, 15.9, 14.0, 3.0, "DB（複製）", light=True)
     flows = [  # (始点, 終点, 番号, 強調)
-        ((12.3, 13.5), (16.7, 15.0), 1, False),
-        ((12.3, 21.5), (16.7, 20.0), 1, False),
-        ((22.8, 15.0), (24.7, 12.75), 2, False),
-        ((22.8, 20.0), (24.7, 22.25), 2, False),
-        ((34.8, 12.6), (40.7, 12.0), 3, True),
-        ((34.8, 14.0), (40.7, 18.4), 4, False),
-        ((34.8, 22.2), (40.7, 20.0), 4, False),
-        ((48.0, 21.3), (48.0, 23.7), 5, False),
+        ((12.3, 5.4), (16.7, 6.9), 1, False),
+        ((12.3, 13.4), (16.7, 11.9), 1, False),
+        ((22.8, 6.9), (24.7, 4.65), 2, False),
+        ((22.8, 11.9), (24.7, 14.15), 2, False),
+        ((34.8, 4.5), (40.7, 3.9), 3, True),
+        ((34.8, 5.9), (40.7, 10.3), 4, False),
+        ((34.8, 14.1), (40.7, 11.9), 4, False),
+        ((48.0, 13.2), (48.0, 15.6), 5, False),
     ]
+    flows = [((x1, y1 + CONTENT_TOP), (x2, y2 + CONTENT_TOP), n, hl)
+             for (x1, y1), (x2, y2), n, hl in flows]
     shown = set()
     for (x1, y1), (x2, y2), n, hl in flows:
         arrow(s, x1, y1, x2, y2, color=ACCENT if hl else MAIN, width=3)
@@ -1395,7 +1471,7 @@ def p_lineage(prs):
 
 
 def slide_blank(prs):
-    s = new_slide(prs, "タイトル（白紙: 自由に図を配置）")
+    s = new_slide(prs, "白紙（自由に図を配置）")
     summary(s, "ここに1行で要点を書く")
 
 
@@ -1403,6 +1479,8 @@ def main():
     prs = Presentation()
     setup_master(prs)
     slide_guide(prs)
+    slide_pair(prs)
+    slide_overview(prs)
     # 基本版のすぐ後ろに詳細版（情報量が多い場合）を置く
     pairs = [
         (slide_cards, d_cards), (slide_steps, d_steps),
@@ -1420,12 +1498,13 @@ def main():
                 continue
             fn(prs)
             if simple is None:               # 基本版がないときは「詳細版」を外す
-                t = prs.slides[-1].shapes.title
+                t = prs.slides[-1].notes_slide.notes_text_frame
                 t.text = t.text.replace(" 詳細版:", ":")
     p_phase(prs)
     p_drilldown(prs)
     p_lineage(prs)
     slide_blank(prs)
+    add_sections(prs)
     out = Path(__file__).with_name("diagram_template.pptx")
     save_pptx(prs, str(out))
     print(f"saved: {out}")
