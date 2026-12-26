@@ -1,5 +1,5 @@
 ---
-draft: true
+draft: false
 ---
 
 import AffiliateBanner from '@site/src/components/AffiliateBanner';
@@ -8,303 +8,192 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 ## 物体検出とは
 
-> 物体検出（Object Detection）とは、画像や動画の中に存在する複数の物体を**位置（Bounding Box）とクラス**の両方を同時に予測するタスクである。画像分類が「画像全体のラベルを予測する」のに対し、物体検出は「どこに何が何個あるか」を答える。
+物体検出（Object Detection）とは、
 
-物体検出は自動運転、監視カメラ、医療画像診断など、実世界の多くのシステムで基盤となる技術である。
+> 画像の**どこに何があるか**を見つけるタスク
 
----
+です。
 
-## 主要アーキテクチャの比較
+見つけた物体ごとに、位置を表す四角い枠と、種類（クラス）を答えます。
 
-| モデル | 方式 | 特徴 | 速度 | 精度 |
-|---|---|---|---|---|
-| Faster R-CNN | 2-stage | RPN + RoI Pooling | 遅い | 高い |
-| SSD | 1-stage | Multi-scale Feature Map | 速い | 中程度 |
-| YOLO v1〜v5 | 1-stage | Grid-based Prediction | 最速 | 高い（v5以降） |
-| RetinaNet | 1-stage | Focal Loss | 速い | 高い |
-| DETR | Transformer | End-to-End | 遅い | 高い |
+![左は画像分類。写真全体に「エスプレッソ」と1つだけ答えています。右は物体検出。カップ、スプーン、テーブルをそれぞれ枠で囲み、種類を答えています](./_assets/object_detection_overview.jpg)
+
+*写真: Rachel Michetti（CC0、scikit-image 付属）*
+
+画像分類が画像全体に1つの答えを出すのに対し、物体検出は1枚の画像からいくつもの物体を見つけます。何個写っているかは事前に分かりません。この点が、物体検出を難しくしています。
 
 ---
 
-## 主要概念
+## 物体検出の5つの工程
 
-### Bounding Box と Anchor Boxes
+物体検出は、次の5つの工程に分けて考えると、理解しやすくなります。
 
-Bounding Box は物体の位置を `(x_center, y_center, width, height)` の形式で表す。
-
-**Anchor Boxes** は事前に定義された様々なアスペクト比・サイズを持つ矩形テンプレートである。モデルはこれらのアンカーに対するオフセット（ΔxΔyΔwΔh）を予測することで、多様なサイズ・比率の物体を効率よく検出できる。
-
-```
-アンカーボックスの種類（例）:
-- 1:1 (正方形)
-- 1:2 (縦長)
-- 2:1 (横長)
-各スケールで複数種類を用意することで多様な物体形状に対応する
-```
-
-### IoU（Intersection over Union）
-
-IoU は予測 Bounding Box と正解 Bounding Box の重なり度合いを示す指標である。
-
-```
-IoU = 積集合の面積 / 和集合の面積
-    = |A ∩ B| / |A ∪ B|
-
-一般的な閾値:
-- IoU >= 0.5: True Positive とみなす（PASCAL VOC基準）
-- IoU >= 0.75: より厳しい基準
-- IoU >= 0.5:0.95: COCO評価基準（複数閾値の平均）
-```
-
-### NMS（Non-Maximum Suppression）
-
-同一物体に対して複数の Bounding Box が生成される問題を解決するアルゴリズムである。
-
-**処理手順:**
-1. 信頼度スコアでBoxをソート
-2. 最も高いスコアのBoxを選択
-3. 残りのBoxと IoU を計算し、閾値以上のBoxを削除
-4. 残ったBoxに対して繰り返す
-
----
-
-## 評価指標（mAP）
-
-### Precision と Recall
-
-| 指標 | 定義 |
+| 工程 | やること |
 |---|---|
-| Precision | TP / (TP + FP)：検出した中で正しいものの割合 |
-| Recall | TP / (TP + FN)：正解の中でどれだけ検出できたかの割合 |
-| AP | PR曲線の下の面積（Average Precision） |
-| mAP | 全クラスの AP の平均（mean Average Precision） |
+| 1. 特徴抽出 | 画像から、見分ける手がかりを取り出す |
+| 2. 候補の生成 | 物体がありそうな場所を挙げる |
+| 3. クラスの判定 | 候補ごとに、何が写っているかを判定する |
+| 4. 位置の補正 | 枠を物体に合わせて直す |
+| 5. 重複の解消 | 同じ物体に付いた枠を1つにまとめる |
 
-### mAP の計算手順
+先ほどのコーヒーカップの写真を例に、1枚の写真がどう処理されるかを順に追います。まず全体の流れをつかみ、その後で工程ごとに詳しく見ていきます。
 
-1. 各クラスごとに Precision-Recall 曲線を描く
-2. 曲線下の面積（AP）を計算する
-3. 全クラスの AP を平均して mAP を得る
+![物体検出の5つの工程。入力画像から特徴マップを作り、954個の候補を出し、候補ごとにクラスを判定し、枠の位置を補正し、重複した枠を1つにまとめます](./_assets/object_detection_steps.jpg)
+
+*図は Faster R-CNN の途中の結果から作成*
+
+### 工程1：特徴抽出
+
+![左は入力したコーヒーカップの写真、右は特徴マップ。カップの取っ手やスプーンのあたりが明るくなっています](./_assets/object_detection_step1.jpg)
+
+画素の値のままでは、少しの明るさやずれで値が変わってしまいます。そこで CNN を使い、線や模様、形といった手がかりを取り出します。結果は**特徴マップ**と呼ばれ、「どの場所に、どんな特徴があるか」を表します。
+
+右の図は、特徴マップの反応の強さを明るさで表したものです。取っ手やスプーンのあたりが強く反応しています。実際の特徴マップは、1か所につき256個の値を持ちます。
+
+特徴を取り出す CNN は**バックボーン**と呼ばれ、ResNet などが使われます。
+
+### 工程2：候補の生成
+
+![左は954個の候補の枠で写真が埋め尽くされた様子、右は物体らしさの上位20個だけを表示したもの](./_assets/object_detection_step2.jpg)
+
+物体がありそうな場所を、四角い枠（**バウンディングボックス**）で大量に挙げます。この時点では種類は気にせず、「何かありそうか」だけを見ます。見逃すと後から取り戻せないので、多めに出しておきます。この例では 954個の候補が出ました（左の図）。右の図は、その中で物体らしさが高い20個です。
+
+代表的な方法の1つが、**RPN（Region Proposal Network）** という小さなネットワークを使うものです。特徴マップの各位置に、大きさや縦横比の違う枠のひな形（**アンカーボックス**）を置き、物体がありそうなものを選びます。この例では、約24万個のアンカーから954個に絞っています。このとき、枠の位置も一度大まかに直します。
+
+### 工程3：クラスの判定
+
+![左は写真上の4つの候補A〜D、右はそれぞれの判定結果。Aはスプーン0.92、Bはカップ0.85、Cはテーブル0.90、Dは背景1.00](./_assets/object_detection_step3.jpg)
+
+候補ごとに、何が写っているかを判定します。図では、954個の候補から4つを選んで、判定結果と確率を示しました。
+
+答えの選択肢には「背景」も含まれます。D のように何もない候補は、背景と判定されてここで捨てられます。候補の大半は背景です。
+
+判定の確率は、枠の**信頼度スコア**として最後まで使われます。
+
+候補の大きさはばらばらなので、判定の前に **RoI Pooling** という処理で、候補の範囲の特徴を 7×7 などの同じ大きさにそろえます。現在の実装では、位置のずれを減らした **RoI Align** がよく使われます。
+
+### 工程4：位置の補正
+
+![左は補正前の枠で、カップやスプーンからずれています。右は補正後の枠で、それぞれに合っています](./_assets/object_detection_step4.jpg)
+
+候補の枠は、おおよその位置でしかありません。左の図では、カップの上の部分が枠からはみ出し、スプーンの枠は左にずれています。枠を動かしたり伸び縮みさせたりして、右の図のように物体に合わせます（点線が補正前の枠）。
+
+予測するのは座標そのものではなく、**今の枠からの差**です。たとえば「右に幅の 10%、下に高さの 5% ずらし、幅を 1.2 倍にする」のような値です。おおよその位置は分かっているので、残りのずれだけを答えれば済みます。
+
+工程3と工程4は、**ヘッド**と呼ばれるネットワークがまとめて行うのが一般的です。
+
+### 工程5：重複の解消
+
+![左はカップとスプーンに枠が2重に付いた状態、右は1つずつになった状態](./_assets/object_detection_step5.jpg)
+
+位置を直すと、同じ物体を指していた候補はほぼ同じ場所に集まり、枠が何重にもなります。左の図では一部だけを示しましたが、実際にはスコアが 0.5 を超える枠だけで71個もあります。これを、1つの物体に1つの枠まで減らします。
+
+よく使われるのは、**NMS（Non-Maximum Suppression）** という処理です。枠どうしの重なり具合を **IoU（Intersection over Union）** という値で測り、大きく重なっている枠の中から、スコアが一番高いものだけを残します。右の図では、カップ、スプーン、テーブルに枠が1つずつ残っています。
+
+### 5つの工程とモデルの関係
+
+ここまでに出てきたバックボーンやヘッドは、モデルの中の部品です。Faster R-CNN では、次の部品が各工程を受け持ちます。
+
+| 部品 | 受け持つ工程 |
+|---|---|
+| バックボーン | 1. 特徴抽出 |
+| RPN | 2. 候補の生成 |
+| ヘッド | 3. クラスの判定、4. 位置の補正 |
+| NMS | 5. 重複の解消（学習はせず、決まった手順で処理する） |
+
+**これらを合わせた全体が、Faster R-CNN というモデルです。** どんな部品をどう組み合わせるかは、モデルによって違います。
 
 ---
 
-## Faster R-CNN の仕組み
+## 手法ごとの違い
 
-### 処理フロー
+5つの工程は、どの手法でも基本的に同じです。違うのは、**それぞれの工程をどうやって行うか**です。次の表は、代表的な4つの手法のやり方を、工程ごとに比べたものです。
 
-```
-入力画像
-  ↓
-Feature Extraction（Backbone: VGG / ResNet など）
-  ↓
-RPN（Region Proposal Network）← Anchor Boxes を使用
-  ↓
-RoI Pooling（Region of Interest）
-  ↓
-Classification Head + Regression Head
-  ↓
-NMS
-  ↓
-検出結果（クラス + Bounding Box）
-```
+| 工程 | HOG + SVM（2005） | Faster R-CNN（2015） | YOLO v1（2016） | DETR（2020） |
+|---|---|---|---|---|
+| 1. 特徴抽出 | 人が設計した計算方法（HOG）で取り出す | CNN で取り出す | CNN で取り出す | CNN と Transformer で取り出す |
+| 2. 候補の生成 | 画像の上で窓を少しずつずらし、すべての位置を候補にする | RPN が、物体のありそうな場所を選ぶ | 画像をマスに区切り、各マスを候補とみなす | 物体を探す担当を100個用意する |
+| 3. クラスの判定 | SVM という分類器で判定する | 候補ごとに判定する | マスごとに判定する | 担当ごとに判定する |
+| 4. 位置の補正 | 行わない（窓の位置をそのまま使う） | 候補の枠からのずれを予測して直す | マスごとに、枠の位置と大きさを予測する | 担当ごとに、枠の位置と大きさを予測する |
+| 5. 重複の解消 | NMS などで消す | NMS で消す | NMS で消す | 重複しないように学習しておく |
 
-### RPN（Region Proposal Network）
+工程の順番が違う手法もあります。たとえば、Faster R-CNN の元になった R-CNN は、先に候補を出してから、候補ごとに特徴を取り出します。Faster R-CNN は、先に画像全体の特徴を取り出し、そこから候補を出します。
 
-RPN は Feature Map 上の各位置で Anchor Box を基準として「物体らしい領域」を提案する。各アンカーに対してObjectness スコアとBBoxオフセットを予測する。
+新しい手法を学ぶときも、5つの工程をそれぞれどう実現しているかに注目すると、理解しやすくなります。
 
 ---
 
-## YOLO（You Only Look Once）
+## 物体検出技術の推移
 
-YOLO は画像を S×S のグリッドに分割し、各セルが直接 Bounding Box とクラス確率を予測する 1-stage 検出器である。
+物体検出では、特徴、候補、重複の解消の順に、人が決めていた部分が学習に置き換わってきました。深層学習を使う手法は、大きく3つの系統に分かれます。
 
-### YOLO の予測構造
+- **2段階（2-stage）**: 候補を選ぶ段階（工程2）と、判定して直す段階（工程3・4）に分けます。Faster R-CNN など
+- **1段階（1-stage）**: 候補を選ぶ段階を別に設けず、あらかじめ決めた位置をすべて候補とみなして、枠とクラスを一度に予測します。YOLO や SSD など
+- **Transformer 系**: 重複しないように学習し、NMS を使いません。DETR など
 
-```
-各グリッドセルが予測する情報:
-- B個のBounding Box: (x, y, w, h, confidence) × B
-- C個のクラス確率: P(class | object) × C
+![物体検出技術の系統図。HOG + SVM から R-CNN、Fast R-CNN、Faster R-CNN へ続く2段階の系統、そこから分かれた YOLO や SSD などの1段階の系統、Transformer を取り入れた DETR の系統の3つがあります](./_assets/object_detection_history.jpg)
 
-出力テンソルサイズ: S × S × (B × 5 + C)
-例: S=7, B=2, C=20(PASCAL VOC) → 7×7×30
-```
+図の流れを、年代順に見ていきます。
 
----
+- **人が設計した特徴から、学習した特徴へ（2014）**: R-CNN が、人の設計した特徴を CNN の特徴に置き換えました
+- **2段階の高速化（2015）**: Fast R-CNN は特徴の計算を1回にまとめ、Faster R-CNN は候補を出す部分も CNN に取り込みました
+- **1段階の登場（2016）**: YOLO と SSD は、候補を選ぶ段階をなくして速くしました
+- **2段階と1段階の技術が混ざる（2017〜2018）**: 細かさの違う特徴マップを組み合わせる **FPN（Feature Pyramid Network）** は、2段階の Faster R-CNN で効果が示され、1段階の RetinaNet にも使われました。YOLOv3 も似た考え方を取り入れました。RetinaNet は、候補の大半が背景で学習が偏る問題に **Focal Loss** という損失関数で対処し、1段階の精度を高めました
+- **NMS を使わない方法へ（2020〜）**: DETR が、機械翻訳のために生まれた Transformer を物体検出に取り入れ、NMS をなくしました。Deformable DETR は学習にかかる時間を短くし、RT-DETR はリアルタイムで動くようにしました。1段階の YOLOv10 も、NMS なしで検出できます
 
-## SSD（Single Shot MultiBox Detector）
-
-SSD は複数スケールの Feature Map から予測を行い、大小さまざまな物体を検出する。
-
-```
-入力画像（300×300）
-  ↓
-VGG-16 Backbone
-  ↓ ↓ ↓ ↓ ↓ ↓
-38×38  19×19  10×10  5×5  3×3  1×1（Feature Maps）
-  ↓ ↓ ↓ ↓ ↓ ↓
-各スケールで独立に BBox 予測
-  ↓
-NMS
-```
+新しい手法が、古い手法をすべて置き換えたわけではありません。3つの系統は、技術を取り入れ合いながら並んで発展してきました。速さと精度は、系統だけでは決まりません。使うときは、自分のデータと機器で測って選びましょう。
 
 ---
 
-## PyTorch による物体検出コード例
+## 自分のデータで学習する流れ
 
-### torchvision の Faster R-CNN を使用した推論
+公開されている学習済みモデルが見つけられるのは、学習したクラスの物体だけです。それ以外の物体を見つけたいときは、自分のデータで追加の学習をします。手順は、どの手法でもほぼ同じです。
 
-```python
-import torch
-import torchvision
-from torchvision.models.detection import fasterrcnn_resnet50_fpn
-from torchvision.transforms import functional as F
-from PIL import Image
-
-# 事前学習済みモデルの読み込み
-model = fasterrcnn_resnet50_fpn(weights="DEFAULT")
-model.eval()
-
-# 画像の前処理
-image = Image.open("image.jpg").convert("RGB")
-image_tensor = F.to_tensor(image)  # [C, H, W], 0-1に正規化
-
-# 推論
-with torch.no_grad():
-    predictions = model([image_tensor])
-
-# 結果の取り出し
-boxes = predictions[0]["boxes"]      # [N, 4] (x1, y1, x2, y2)
-labels = predictions[0]["labels"]    # [N]
-scores = predictions[0]["scores"]    # [N]
-
-# 信頼度スコアでフィルタリング
-threshold = 0.5
-keep = scores > threshold
-boxes = boxes[keep]
-labels = labels[keep]
-scores = scores[keep]
-
-print(f"検出数: {keep.sum().item()}")
-for i in range(len(boxes)):
-    print(f"  クラス: {labels[i].item()}, スコア: {scores[i]:.3f}, Box: {boxes[i].tolist()}")
-```
-
-### IoU の計算実装
-
-```python
-import torch
-
-def compute_iou(box1: torch.Tensor, box2: torch.Tensor) -> torch.Tensor:
-    """
-    IoU を計算する
-    Args:
-        box1: [N, 4] (x1, y1, x2, y2)
-        box2: [M, 4] (x1, y1, x2, y2)
-    Returns:
-        iou: [N, M]
-    """
-    # 積集合の計算
-    inter_x1 = torch.max(box1[:, None, 0], box2[None, :, 0])
-    inter_y1 = torch.max(box1[:, None, 1], box2[None, :, 1])
-    inter_x2 = torch.min(box1[:, None, 2], box2[None, :, 2])
-    inter_y2 = torch.min(box1[:, None, 3], box2[None, :, 3])
-
-    inter_w = (inter_x2 - inter_x1).clamp(min=0)
-    inter_h = (inter_y2 - inter_y1).clamp(min=0)
-    inter_area = inter_w * inter_h
-
-    # 各Boxの面積
-    area1 = (box1[:, 2] - box1[:, 0]) * (box1[:, 3] - box1[:, 1])
-    area2 = (box2[:, 2] - box2[:, 0]) * (box2[:, 3] - box2[:, 1])
-
-    # 和集合の面積
-    union_area = area1[:, None] + area2[None, :] - inter_area
-
-    return inter_area / union_area.clamp(min=1e-6)
-
-# 使用例
-box1 = torch.tensor([[10.0, 10.0, 50.0, 50.0]])
-box2 = torch.tensor([[20.0, 20.0, 60.0, 60.0]])
-iou = compute_iou(box1, box2)
-print(f"IoU: {iou.item():.4f}")
-```
-
-### NMS の実装
-
-```python
-def nms(boxes: torch.Tensor, scores: torch.Tensor, iou_threshold: float = 0.5):
-    """
-    Non-Maximum Suppression
-    Args:
-        boxes: [N, 4]
-        scores: [N]
-        iou_threshold: float
-    Returns:
-        keep: 残すインデックスのリスト
-    """
-    # torchvision の NMS を利用（実用上はこちらを推奨）
-    from torchvision.ops import nms as torchvision_nms
-    return torchvision_nms(boxes, scores, iou_threshold)
-
-# 独自実装の場合
-def nms_custom(boxes, scores, iou_threshold=0.5):
-    order = scores.argsort(descending=True)
-    keep = []
-
-    while order.numel() > 0:
-        i = order[0].item()
-        keep.append(i)
-
-        if order.numel() == 1:
-            break
-
-        ious = compute_iou(boxes[i:i+1], boxes[order[1:]])[0]
-        order = order[1:][ious < iou_threshold]
-
-    return keep
-```
-
-### YOLOv5 のファインチューニング（概要）
-
-```python
-# YOLOv5 は ultralytics ライブラリで簡単にファインチューニング可能
-# pip install ultralytics
-
-from ultralytics import YOLO
-
-# 事前学習済みモデルの読み込み
-model = YOLO("yolov5s.pt")
-
-# カスタムデータセットでの学習
-# dataset.yaml にデータパスとクラス名を記述
-results = model.train(
-    data="dataset.yaml",
-    epochs=50,
-    imgsz=640,
-    batch=16,
-    lr0=0.01,
-)
-
-# 推論
-results = model.predict("test_image.jpg", conf=0.5)
-```
+1. **画像を集める**: 実際に使う環境に近い画像を集めます
+2. **正解を付ける（アノテーション）**: 物体を枠で囲み、クラスを付けます
+3. **学習する**: 予測した枠を正解の枠と対応づけ、「クラスの間違い」と「位置のずれ」の両方が小さくなるように調整します
+4. **評価する**: 学習に使っていない画像で精度を測ります。指標には、枠の位置とクラスの正しさをまとめて評価する **mAP** がよく使われます
 
 ---
 
 ## 使用場面
 
-- **自動運転**: 歩行者・車・信号機の検出
-- **医療画像**: 病変領域の特定・検出
-- **製造業**: 不良品検出・品質管理
-- **小売**: 棚の商品管理・在庫確認
-- **セキュリティ**: 監視カメラでの侵入検知
+- **自動運転**: 歩行者、車、信号機の検出
+- **医療**: 画像から病変の疑いがある場所の検出
+- **製造業**: 傷や部品の抜けの検出
+- **小売**: 棚の商品の数え上げ
+- **防犯**: 監視カメラでの侵入検知
+
+物体の輪郭まで必要な場合は、画素単位で切り分ける「セグメンテーション」を使います。
+
+---
+
+## まとめ
+
+- 物体検出は、画像のどこに何があるかを、枠とクラスで答えるタスクです
+- 処理の流れは、特徴抽出、候補の生成、クラスの判定、位置の補正、重複の解消の5つの工程に分けられます
+- 5つの工程はどの手法でも基本的に同じで、違うのは工程のやり方や順番です
+- 技術の進歩とともに、人が決めていた部分が学習に置き換わってきました
 
 ---
 
 ## 参考文献
 
-- Girshick et al., "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks" (2015)
-- Redmon et al., "You Only Look Once: Unified, Real-Time Object Detection" (2016)
-- Liu et al., "SSD: Single Shot MultiBox Detector" (2016)
-- Lin et al., "Focal Loss for Dense Object Detection" (2017)
+- Dalal, N., & Triggs, B. (2005). "Histograms of Oriented Gradients for Human Detection." *CVPR*.
+- Girshick, R., et al. (2014). "Rich Feature Hierarchies for Accurate Object Detection and Semantic Segmentation." *CVPR*.（R-CNN）
+- Girshick, R. (2015). "Fast R-CNN." *ICCV*.
+- Ren, S., He, K., Girshick, R., & Sun, J. (2015). "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks." *NeurIPS*.
+- Redmon, J., et al. (2016). "You Only Look Once: Unified, Real-Time Object Detection." *CVPR*.
+- Liu, W., et al. (2016). "SSD: Single Shot MultiBox Detector." *ECCV*.
+- Lin, T.-Y., et al. (2017). "Focal Loss for Dense Object Detection." *ICCV*.
+- Lin, T.-Y., et al. (2017). "Feature Pyramid Networks for Object Detection." *CVPR*.（FPN）
+- He, K., et al. (2017). "Mask R-CNN." *ICCV*.（RoI Align）
+- Vaswani, A., et al. (2017). "Attention Is All You Need." *NeurIPS*.（Transformer）
+- Redmon, J., & Farhadi, A. (2018). "YOLOv3: An Incremental Improvement." *arXiv:1804.02767*.
+- Carion, N., et al. (2020). "End-to-End Object Detection with Transformers." *ECCV*.
+- Zhu, X., et al. (2021). "Deformable DETR: Deformable Transformers for End-to-End Object Detection." *ICLR*.
+- Ge, Z., et al. (2021). "YOLOX: Exceeding YOLO Series in 2021." *arXiv:2107.08430*.
+- Zhao, Y., et al. (2024). "DETRs Beat YOLOs on Real-time Object Detection." *CVPR*.（RT-DETR）
+- Wang, A., et al. (2024). "YOLOv10: Real-Time End-to-End Object Detection." *NeurIPS*.
 
 <AffiliateBanner site="ml_intro" />
