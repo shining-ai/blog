@@ -466,7 +466,8 @@ article.margin-top--md {
 .table-of-contents__link:hover,
 .table-of-contents__link--active {
   color: var(--ifm-color-primary);
-  font-weight: 600;
+  /* 太字にすると文字幅が変わり、目次の列と記事の幅が揺れるため、縁取りで太く見せる */
+  -webkit-text-stroke: 0.4px currentColor;
 }
 
 /* 目次の開閉（src/theme/DocItem/TOC/Desktop） */
@@ -507,14 +508,12 @@ article.margin-top--md {
   aside.theme-doc-sidebar-container ~ main > .container {
     max-width: none !important;
   }
-  /* 目次の列は幅を固定し、残りをすべて記事に使う */
+  /* 目次の列は一番長い項目に幅を合わせ（長すぎる項目は折り返す）、残りをすべて記事に使う */
   .col:has(> .toc-panel) {
-    flex: 0 0 18rem !important;
-    max-width: 18rem !important;
-  }
-  .col:has(> .toc-panel--collapsed) {
-    flex-basis: 4rem !important;
-    max-width: 4rem !important;
+    flex: 0 0 auto !important;
+    width: max-content;
+    max-width: 15rem !important;
+    padding-left: 0;
   }
   .row:has(> .col > .toc-panel) > .col:not(:has(> .toc-panel)) {
     flex: 1 1 0 !important;
