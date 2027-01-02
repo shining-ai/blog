@@ -168,6 +168,21 @@ GPT-3 や InstructGPT のように、大量の文章で学習した大規模な�
 これを**ハルシネーション**と呼びます。
 正確さが必要な場面では、内容の確認が欠かせません。
 
+## LLM の文章生成を速くする仕組み
+
+LLM は、文章を1トークンずつ書くので、長い答えほど、書き終わるまでに時間がかかります。
+LLM が文章を速く書けるように、次のような手法が使われています。
+
+| 手法 | やること |
+|---|---|
+| KV キャッシュ | 前のトークンの計算結果を取っておき、次のトークンを書くときに使い回す |
+| プレフィックスキャッシュ | 入力の先頭が前の質問と同じなら、その部分の計算結果を使い回す |
+| 投機的デコーディング | 小さなモデルが書いた下書きを、大きなモデルがまとめて確かめる |
+| 量子化 | モデルの中の数値を粗くして、GPU がメモリから読むデータの量を減らす |
+| バッチ処理 | 複数の人の文章を、GPU でまとめて計算する |
+
+基本になるのは KV キャッシュで、ほかの4つの手法は KV キャッシュと組み合わせて使われます。
+
 ## まとめ
 
 自然言語処理は、人が使う**言葉をコンピュータで扱う**技術です。
@@ -199,3 +214,8 @@ TF-IDF、Seq2Seq、BERT、GPT などの手法は、この工程のやり方が�
 - Raffel, C., et al. (2020). ["Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer."](https://arxiv.org/abs/1910.10683) *JMLR*.（T5）
 - Brown, T. B., et al. (2020). ["Language Models are Few-Shot Learners."](https://arxiv.org/abs/2005.14165) *NeurIPS*.（GPT-3）
 - Ouyang, L., et al. (2022). ["Training Language Models to Follow Instructions with Human Feedback."](https://arxiv.org/abs/2203.02155) *NeurIPS*.（InstructGPT）
+- Pope, R., et al. (2023). ["Efficiently Scaling Transformer Inference."](https://arxiv.org/abs/2211.05102) *MLSys*.（KV キャッシュ）
+- Zheng, L., et al. (2024). ["SGLang: Efficient Execution of Structured Language Model Programs."](https://arxiv.org/abs/2312.07104) *NeurIPS*.（プレフィックスキャッシュ）
+- Leviathan, Y., Kalman, M., & Matias, Y. (2023). ["Fast Inference from Transformers via Speculative Decoding."](https://arxiv.org/abs/2211.17192) *ICML*.（投機的デコーディング）
+- Frantar, E., et al. (2023). ["GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers."](https://arxiv.org/abs/2210.17323) *ICLR*.（量子化）
+- Yu, G.-I., et al. (2022). ["Orca: A Distributed Serving System for Transformer-Based Generative Models."](https://www.usenix.org/conference/osdi22/presentation/yu) *OSDI*.（バッチ処理）
