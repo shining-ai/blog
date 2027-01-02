@@ -8,7 +8,20 @@ import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 ## RNN とは
 
-> RNN（Recurrent Neural Network：再帰型ニューラルネットワーク）とは、**前の時刻の出力を次の時刻の入力に再帰的に利用する**ことで、系列データ（時系列・文章・音声など）を処理するニューラルネットワークである。隠れ状態（Hidden State）がこれまでの文脈情報を保持する「メモリ」の役割を果たす。
+RNN（Recurrent Neural Network：再帰型ニューラルネットワーク）とは、
+
+> **データを前から順に読み、それまでの内容を1つのベクトルにまとめていく**ニューラルネットワーク
+
+です。
+
+文章のほか、音声や時系列データのように、順番に意味があるデータを扱えます。
+
+次の図は、「毎朝コーヒーに砂糖とミルクを入れて」という文章を読む例です。
+まとめたベクトルは**隠れ状態**（Hidden State）と呼び、次のトークンを読むときに使います。
+
+![RNN が「毎朝コーヒーに砂糖とミルクを入れて」を読む様子。「毎朝」を読むと、ベクトルは「毎朝」の内容を表します。次に「コーヒー」を読むと「毎朝コーヒー」、「に」を読むと「毎朝コーヒーに」の内容を表すベクトルに変わり、最後に「を入れて」を読むと、文章全体の内容を表すベクトルになります](./_assets/rnn_vector.webp)
+
+新しいトークンの情報が次々と混ざるので、離れたトークンの情報ほど薄れやすくなります。
 
 ## 隠れ状態の仕組み
 
@@ -291,5 +304,6 @@ class LanguageModelRNN(nn.Module):
 - Hochreiter & Schmidhuber, "Long Short-Term Memory" (1997)
 - Bengio et al., "Learning long-term dependencies with gradient descent is difficult" (1994)
 - Pascanu et al., "On the difficulty of training recurrent neural networks" (2013)
+- Khandelwal, U., et al. (2018). ["Sharp Nearby, Fuzzy Far Away: How Neural Language Models Use Context."](https://arxiv.org/abs/1805.04623) *ACL*.（RNN での離れた文脈の使われ方）
 
 <AffiliateBanner site="ml_intro" />
