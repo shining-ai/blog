@@ -1,7 +1,7 @@
 # 記事の図の道具
 
 全サイトの図を同じ見た目で作るためのもの。手本は
-`ml_navi/docs/applications/10_画像解析/_assets/object_detection_*.webp`。
+`ml_navi/docs/applications/11_画像解析/_assets/object_detection_*.webp`。
 
 | ファイル | 使いどころ |
 |---|---|

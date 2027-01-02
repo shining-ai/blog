@@ -1,7 +1,7 @@
 """記事用の図を、画像（WebP）と編集用スライド（pptx）の両方に描く。
 
 同じ指示から両方を描くので、内容がずれない。手本は
-ml_navi/docs/applications/10_画像解析/_assets/object_detection_*.webp。
+ml_navi/docs/applications/11_画像解析/_assets/object_detection_*.webp。
 
 使い方（単位はすべて cm。必要なもの: python-pptx, Pillow）:
 
