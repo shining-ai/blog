@@ -101,7 +101,7 @@ Causal Self-Attention は、Masked Self-Attention とも呼ばれます。
 Attention は、いろいろなモデルの部品として使われています。
 
 - **機械翻訳**: 訳文を1語書くたびに、元の文章のどの語に注目するかを決めます。Attention は、もともと機械翻訳のために考えられました
-- **言語モデル**: GPT や BERT の土台である Transformer の中心となる仕組みです
+- **言語モデル**: GPT や BERT の土台である [Transformer](../08_モデルアーキテクチャ/50_transformer.md) の中心となる仕組みです
 - **画像生成**: 画像の場所ごとに、指示文のどの言葉に注目するかを決めます
 
 ## まとめ

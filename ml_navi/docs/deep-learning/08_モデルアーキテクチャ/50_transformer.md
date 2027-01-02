@@ -1,329 +1,153 @@
 ---
-draft: true
+draft: false
 ---
-
-import AffiliateBanner from '@site/src/components/AffiliateBanner';
 
 # Transformer
 
 ## Transformer とは
 
-> Transformer とは、RNN や CNN を一切使わず、**Self-Attention 機構のみで系列データを処理する**アーキテクチャである。並列計算が可能で長距離依存を直接捉えられるため、自然言語処理のみならず画像・音声・科学計算など広範な分野で標準的なアーキテクチャとなっている。
+Transformer とは、
 
-## 全体アーキテクチャ
+> **Attention を使う層を何層も重ねて、文脈を読み取る**モデルの構造
 
-```
-入力トークン列: [x_1, x_2, ..., x_n]
-         ↓
-  Input Embedding
-         ↓
-  Positional Encoding（+）
-         ↓
-┌─────────────────────────────────────┐
-│         Encoder × N 層               │
-│  ┌─────────────────────────────┐    │
-│  │ Multi-Head Self-Attention   │    │
-│  │     → Add & Norm            │    │
-│  │ Feed Forward Network        │    │
-│  │     → Add & Norm            │    │
-│  └─────────────────────────────┘    │
-└─────────────────────────────────────┘
-         ↓ Memory
-┌─────────────────────────────────────┐
-│         Decoder × N 層               │
-│  ┌─────────────────────────────┐    │
-│  │ Masked Multi-Head Self-Attn │    │
-│  │     → Add & Norm            │    │
-│  │ Multi-Head Cross-Attention  │    │
-│  │     → Add & Norm            │    │
-│  │ Feed Forward Network        │    │
-│  │     → Add & Norm            │    │
-│  └─────────────────────────────┘    │
-└─────────────────────────────────────┘
-         ↓
-  Linear + Softmax
-         ↓
-  出力トークン列
-```
+です。
 
-## Self-Attention（自己注意機構）
+Attention は、関係の深いトークンに注目し、その情報を受け取る仕組みです。
+詳しくは、[Attention](../07_モデルの部品/40_attention.md) の記事で説明しています。
 
-Self-Attention は系列内の各トークンが他の全トークンとの関係を直接計算することで、長距離依存を効率よく捉える。
+GPT をはじめ、主な言語モデルは Transformer を土台に作られています（2026年12月時点）。
+たとえば下の図の Transformer は、Attention を使う層を24層重ねて文脈を読み取り、「毎朝コーヒーに砂糖とミルクを入れて」の続きを「飲む」と予測しています。
 
-### Q・K・V の計算
+![左は、Attention を使う層が24層重なっている様子。「毎朝コーヒーに砂糖とミルクを入れて」を1層目に入力し、24層目まで順に計算します。右は続きの予測で、「飲む」が0.29、「飲み」と「飲んで」が0.10です](./_assets/transformer_overview.webp)
 
-```
-入力: X ∈ R^{n × d_model}
+図は、[sarashina2.2-0.5b](https://huggingface.co/sbintuitions/sarashina2.2-0.5b) という小さな日本語の言語モデルで調べた例です。
+文章から続きを予測するまでの全体の流れは、[自然言語処理](../../applications/13_自然言語処理/00_natural_language_processing.md)の記事で説明しています。
 
-Q (Query)  = X × W_Q  ∈ R^{n × d_k}
-K (Key)    = X × W_K  ∈ R^{n × d_k}
-V (Value)  = X × W_V  ∈ R^{n × d_v}
-```
+## Transformer の構造
 
-### Scaled Dot-Product Attention
+1つの層は、Attention と FFN（Feed Forward Network）の組でできています。
 
-```
-Attention(Q, K, V) = softmax(Q × K^T / √d_k) × V
+Attention は、ほかのトークンから情報を受け取ります。
+FFN は、受け取った情報と学習した知識を結び付け、新しい意味を読み取ります。
+たとえば、「を入れて」が「コーヒー」と「砂糖」の情報を受け取ると、FFN は、文章に書かれていない「飲む」という意味を読み取ります。
 
-スケーリング（/ √d_k）の理由:
-  d_k が大きくなると Q×K^T の内積が大きくなり、
-  softmax の勾配が消失しやすくなるため、
-  √d_k で割ることで安定化する
+Transformer は、この組を何層も重ねます。
 
-計算量: O(n^2 × d_k)（n はシーケンス長）
-```
+![Transformer の1つの層の構造。入力はトークンのベクトル。Attention でほかのトークンから情報を受け取り、FFN で受け取った情報から新しい意味を読み取ります。この組を24回繰り返し、文脈を反映したベクトルを出力します](./_assets/transformer_structure.webp)
 
-## Multi-Head Attention
+層を何層も重ねると、学習がうまく進まなくなることがあります。
+そのため、実際の層には、計算した結果を元のベクトルに足す**残差接続**と、ベクトルの大きさをそろえる**正規化**も入っています。
 
-複数の Attention ヘッドを並列に実行し、異なる「注目パターン」を同時に学習する。
+モデルは、最後の層が出力したベクトルを使って、続きを予測したり、文章を分類したりします。
 
-```
-MultiHead(Q, K, V) = Concat(head_1, head_2, ..., head_h) × W_O
+### 層を重ねる理由
 
-head_i = Attention(Q × W_Q^i, K × W_K^i, V × W_V^i)
+層を重ねるのは、前の層で読み取った文脈を使って、さらに複雑な文脈を読み取るためです。
 
-パラメータ:
-  h = ヘッド数（例: 8）
-  d_k = d_v = d_model / h（例: 512 / 8 = 64）
-```
+たとえば「コーヒーを買って、それに砂糖を入れて」では、先に「それに」の意味が分からないと、何に砂糖を入れるのかも分かりません。
+そこで、Transformer は、次のように2つの層で順に意味を読み取ります。
 
-| ヘッドの例 | 学習する傾向 |
-|---|---|
-| Head 1 | 構文的依存関係（主語-動詞） |
-| Head 2 | 照応関係（代名詞-先行詞） |
-| Head 3 | 意味的類似性 |
-| Head h | その他の関係パターン |
+- **1層目**: 「それに」が「コーヒー」に注目し、「コーヒーに」という意味だと分かります。「を入れて」も「それに」に注目しますが、同じ層で分かったばかりの意味はまだ使えないので、何に入れるのかは分かりません
+- **2層目**: 「を入れて」がもう一度「それに」に注目します。1層目で分かった「それに」の意味を使えるので、「コーヒーに入れる」という意味だと分かります
 
-## Positional Encoding
+![左は1層目。「それに」は「コーヒー」に注目し、「コーヒーに」という意味だと分かります。「を入れて」は「それに」に注目しますが、何に入れるのかはまだ分かりません。右は2層目。「を入れて」は、「コーヒーに」という意味だと分かった「それに」に注目し、「コーヒーに入れる」という意味だと分かります](./_assets/transformer_layers.webp)
 
-Transformer は順序を持たないため、位置情報を埋め込みに加算する。
+図は、2層に簡略化した例です。
+実際のモデルは、もっと多くの層を重ねて、文章全体の文脈を読み取ります。
 
-```python
-# 位置エンコーディングの計算
-PE(pos, 2i)   = sin(pos / 10000^(2i / d_model))
-PE(pos, 2i+1) = cos(pos / 10000^(2i / d_model))
+### 位置の情報を加える理由
 
-pos: トークンの位置（0, 1, 2, ...）
-i:   次元のインデックス（0, 1, ..., d_model/2 - 1）
+文章の意味は、トークンの順番によって変わります。
+たとえば、次の2つの文章は、使っているトークンは同じですが、入れるものと入れる先が逆です。
 
-特性:
-- 各位置に一意のパターンが割り当てられる
-- 相対的な位置関係を内積で表現できる
-- 任意の長さの系列に対応可能
-```
+- コーヒーに砂糖を入れて
+- 砂糖にコーヒーを入れて
 
-## Add & Norm（残差接続と層正規化）
+ところが、Attention が比べるのはトークンの意味だけで、順番は見ていません。
+そのため、このままでは2つの文章を区別できません。
 
-```
-Sub-layer の後:
-  出力 = LayerNorm(x + SubLayer(x))
+そこで、Transformer は、Attention で比べる前に、何番目のトークンかという**位置の情報**を、それぞれのトークンのベクトルに加えます。
+この仕組みを、位置エンコーディング（Positional Encoding）と呼びます。
 
-残差接続（Residual Connection）:
-  勾配消失を防ぎ、深いネットワークの学習を安定化
+![「を入れて」が受け取る情報の比較。左は位置の情報がない場合。「コーヒーに砂糖を入れて」でも「砂糖にコーヒーを入れて」でも、受け取る情報は「コーヒー」「に」「砂糖」で同じになり、区別できません。右は位置の情報がある場合。「コーヒー」が1番目か3番目かが違うので、区別できます](./_assets/transformer_position.webp)
 
-Layer Normalization:
-  バッチではなく、各サンプルの特徴次元で正規化
-  系列長が可変でも安定して機能する
-```
+位置の情報があると、「に」のすぐ前にあるのが「コーヒー」か「砂糖」かが分かるので、何に入れるのかを読み取れます。
 
-## Feed Forward Network (FFN)
+位置の情報を加える場所は、モデルによって違います。
+BERT は1層目に入力する前に1回だけ、Llama は各層の Attention の中で加えます。
 
-各トークンに独立して適用される 2 層の全結合層。
+## GPT 型と BERT 型
 
-```
-FFN(x) = max(0, x × W_1 + b_1) × W_2 + b_2
+Transformer は、Attention で見るトークンの範囲によって、主に2つの型に分かれます。
 
-パラメータ:
-  入力次元: d_model（例: 512）
-  中間次元: d_ff（例: 2048、d_model × 4）
-```
+| 型 | 見る範囲 | 得意なこと | モデルの例 |
+|---|---|---|---|
+| GPT 型（デコーダ型） | 前のトークンだけ | 文章の続きを書く | GPT、Llama |
+| BERT 型（エンコーダ型） | 前と後ろの両方 | 文章を分類する、検索する | BERT |
 
-## PyTorch による実装
+![「砂糖」の計算で見るトークンの範囲。左の GPT 型は「砂糖」より前の「毎朝」「コーヒー」「に」だけを見ます。右の BERT 型は、後ろの「と」「ミルク」「を入れて」も見ます](./_assets/transformer_types.webp)
 
-### Scaled Dot-Product Attention
+GPT 型が前のトークンだけを見るのは、続きを書くときに、後ろのトークンがまだないからです。
 
-```python
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-import math
+エンコーダとデコーダの両方を持つ**エンコーダ・デコーダ型**もあります。
+エンコーダが元の文章を読み、デコーダが新しい文章を書くので、翻訳や要約に使われます。
+T5 などが該当します。
 
+## RNN との違い
 
-def scaled_dot_product_attention(Q, K, V, mask=None):
-    """
-    Scaled Dot-Product Attention
-    Args:
-        Q: [batch, heads, seq_len, d_k]
-        K: [batch, heads, seq_len, d_k]
-        V: [batch, heads, seq_len, d_v]
-        mask: [batch, 1, seq_len, seq_len] or None
-    Returns:
-        output: [batch, heads, seq_len, d_v]
-        attn_weights: [batch, heads, seq_len, seq_len]
-    """
-    d_k = Q.size(-1)
-    scores = torch.matmul(Q, K.transpose(-2, -1)) / math.sqrt(d_k)
+Transformer が登場する前は、文章を前から1トークンずつ順に読む RNN（Recurrent Neural Network）がよく使われていました。
+Transformer が RNN に代わって使われるようになったのは、次の2つの点で優れているからです。
 
-    if mask is not None:
-        scores = scores.masked_fill(mask == 0, float('-inf'))
+- **離れたトークンの情報**: RNN では、間のトークンを順に通って届くので、途中で薄れやすくなります。Transformer では、離れていても、Attention で直接受け取れます
+- **学習の速さ**: RNN は、前のトークンの計算が終わるまで、次のトークンを計算できません。Transformer は、すべてのトークンを同時に計算できるので、学習が速くなります
 
-    attn_weights = F.softmax(scores, dim=-1)
-    attn_weights = F.dropout(attn_weights, p=0.1, training=True)
-    output = torch.matmul(attn_weights, V)
-    return output, attn_weights
-```
+![「毎朝コーヒーに砂糖とミルクを入れて」を計算する様子の比較。左の RNN は、7つのトークンを1番目から7番目まで順に計算します。「コーヒー」の情報は、となりのトークンへ1つずつ渡されるので、途中で薄れやすくなります。右の Transformer は、すべてのトークンを同時に計算し、「を入れて」が「コーヒー」の情報を直接受け取れます](./_assets/transformer_rnn.webp)
 
-### Multi-Head Attention
+次の図は、RNN と Transformer の1層で、1つの文章を学習する時間を測った結果です（GPU は NVIDIA GeForce RTX 3070）。
 
-```python
-class MultiHeadAttention(nn.Module):
-    def __init__(self, d_model: int, num_heads: int, dropout: float = 0.1):
-        super().__init__()
-        assert d_model % num_heads == 0
+![1つの文章を学習する時間の折れ線グラフ。横軸は文章の長さで、1,000トークンから8,000トークンまで。RNN の時間は文章の長さに比例して増え、8,000トークンで214ミリ秒です。Transformer の時間は、どの長さでも RNN より短く、8,000トークンで64ミリ秒です](./_assets/transformer_speed.webp)
 
-        self.d_model = d_model
-        self.num_heads = num_heads
-        self.d_k = d_model // num_heads
+時間に差が出るのは、GPU の使い方が違うためです。
+GPU には、計算を行う**コア**がたくさんあり、多くの計算を同時にできます。
 
-        self.W_Q = nn.Linear(d_model, d_model)
-        self.W_K = nn.Linear(d_model, d_model)
-        self.W_V = nn.Linear(d_model, d_model)
-        self.W_O = nn.Linear(d_model, d_model)
-        self.dropout = nn.Dropout(dropout)
+- **RNN**: 前のトークンの計算が終わるのを待つので、一度に少しのコアしか使えません。計算の回数はトークンの数と同じで、文章が2倍になると、回数も2倍になります
+- **Transformer**: すべてのトークンをまとめて計算し、多くのコアを同時に使います。そのため、計算量は RNN より多くても、少ない回数で終わります。ただし、文章が2倍になると、Attention で行うトークンどうしの比較は4倍に増えます。1回では計算しきれなくなるので、長い文章では回数が増えていきます
 
-    def split_heads(self, x: torch.Tensor) -> torch.Tensor:
-        """[batch, seq, d_model] → [batch, heads, seq, d_k]"""
-        batch, seq, _ = x.shape
-        x = x.view(batch, seq, self.num_heads, self.d_k)
-        return x.transpose(1, 2)
+![GPU の使い方の比較。4トークンの文章では、RNN はコアを1つだけ使う計算を4回くり返し、Transformer はすべてのコアを使って1回で計算します。2倍の8トークンの文章では、RNN は2倍の8回、Transformer は4倍の4回に増えますが、Transformer のほうが少ない回数で終わります](./_assets/transformer_gpu.webp)
 
-    def forward(self, Q, K, V, mask=None):
-        Q = self.split_heads(self.W_Q(Q))
-        K = self.split_heads(self.W_K(K))
-        V = self.split_heads(self.W_V(V))
+図は、コアを16個に簡略化した例です。
+実際の RTX 3070 には、5,888個のコアがあります。
 
-        attn_out, _ = scaled_dot_product_attention(Q, K, V, mask)
-
-        # [batch, heads, seq, d_k] → [batch, seq, d_model]
-        batch, _, seq, _ = attn_out.shape
-        attn_out = attn_out.transpose(1, 2).contiguous().view(batch, seq, self.d_model)
-
-        return self.W_O(attn_out)
-```
-
-### Positional Encoding
-
-```python
-class PositionalEncoding(nn.Module):
-    def __init__(self, d_model: int, max_len: int = 5000, dropout: float = 0.1):
-        super().__init__()
-        self.dropout = nn.Dropout(dropout)
-
-        # PE テーブルの作成
-        pe = torch.zeros(max_len, d_model)
-        position = torch.arange(0, max_len, dtype=torch.float).unsqueeze(1)
-        div_term = torch.exp(
-            torch.arange(0, d_model, 2).float() * (-math.log(10000.0) / d_model)
-        )
-        pe[:, 0::2] = torch.sin(position * div_term)
-        pe[:, 1::2] = torch.cos(position * div_term)
-        pe = pe.unsqueeze(0)  # [1, max_len, d_model]
-        self.register_buffer('pe', pe)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """x: [batch, seq_len, d_model]"""
-        x = x + self.pe[:, :x.size(1), :]
-        return self.dropout(x)
-```
-
-### Transformer Encoder Layer
-
-```python
-class TransformerEncoderLayer(nn.Module):
-    def __init__(self, d_model: int, num_heads: int, d_ff: int, dropout: float = 0.1):
-        super().__init__()
-        self.self_attn = MultiHeadAttention(d_model, num_heads, dropout)
-        self.ffn = nn.Sequential(
-            nn.Linear(d_model, d_ff),
-            nn.ReLU(),
-            nn.Dropout(dropout),
-            nn.Linear(d_ff, d_model),
-        )
-        self.norm1 = nn.LayerNorm(d_model)
-        self.norm2 = nn.LayerNorm(d_model)
-        self.dropout = nn.Dropout(dropout)
-
-    def forward(self, x: torch.Tensor, mask=None) -> torch.Tensor:
-        # Self-Attention + Add & Norm
-        attn_out = self.self_attn(x, x, x, mask)
-        x = self.norm1(x + self.dropout(attn_out))
-
-        # FFN + Add & Norm
-        ffn_out = self.ffn(x)
-        x = self.norm2(x + self.dropout(ffn_out))
-
-        return x
-
-
-class TransformerEncoder(nn.Module):
-    def __init__(self, vocab_size: int, d_model: int = 512, num_heads: int = 8,
-                 d_ff: int = 2048, num_layers: int = 6, dropout: float = 0.1):
-        super().__init__()
-        self.embedding = nn.Embedding(vocab_size, d_model, padding_idx=0)
-        self.pos_encoding = PositionalEncoding(d_model, dropout=dropout)
-        self.layers = nn.ModuleList([
-            TransformerEncoderLayer(d_model, num_heads, d_ff, dropout)
-            for _ in range(num_layers)
-        ])
-        self.norm = nn.LayerNorm(d_model)
-        self.scale = math.sqrt(d_model)
-
-    def forward(self, x: torch.Tensor, mask=None) -> torch.Tensor:
-        """
-        Args:
-            x: [batch, seq_len] トークンインデックス
-        Returns:
-            [batch, seq_len, d_model]
-        """
-        x = self.embedding(x) * self.scale  # スケーリング
-        x = self.pos_encoding(x)
-        for layer in self.layers:
-            x = layer(x, mask)
-        return self.norm(x)
-
-
-# 動作確認
-encoder = TransformerEncoder(vocab_size=30000, d_model=512, num_heads=8,
-                              d_ff=2048, num_layers=6)
-x = torch.randint(1, 30000, (4, 64))   # batch=4, seq_len=64
-out = encoder(x)
-print(f"入力: {x.shape}")    # [4, 64]
-print(f"出力: {out.shape}")  # [4, 64, 512]
-```
-
-## 計算量の比較
-
-| モデル | 系列長 n に対する計算量 | 長距離依存の最大経路長 |
-|---|---|---|
-| RNN | O(n) | O(n) |
-| CNN（カーネル k） | O(k × n) | O(log_k n) |
-| Transformer | O(n^2 × d) | O(1) |
-
-Transformer は計算量は大きいが、**任意の 2 トークン間を 1 ステップで接続できる**点が優れている。
+RNN より学習が速くなったことで、大量の文章を使って、大規模な言語モデルを作れるようになりました。
 
 ## 使用場面
 
-- **自然言語処理**: BERT、GPT、T5 などの基盤モデル
-- **画像認識**: Vision Transformer (ViT)
-- **音声処理**: Whisper、Wav2Vec2
-- **タンパク質構造予測**: AlphaFold2
-- **強化学習**: Decision Transformer
+Transformer は、文章のほか、画像や音声にも使われています。
+
+| 分野 | 使いみち | モデルの例 |
+|---|---|---|
+| 文章 | 続きを書く、分類する、翻訳する | GPT、BERT、T5 |
+| 画像 | 画像を小さく区切り、何が写っているかを見分ける | Vision Transformer（ViT） |
+| 音声 | 話した言葉を文字にする | Whisper |
+
+## まとめ
+
+Transformer は、**Attention を使う層を何層も重ねて、文脈を読み取る**モデルの構造です。
+
+- 1つの層は、情報を受け取る **Attention** と、新しい意味を読み取る **FFN** の組でできています
+- 前の層で読み取った文脈を次の層で使うので、**層を重ねる**ほど、複雑な文脈を読み取れます
+- トークンのベクトルに**位置の情報**を加えて、順番の違いを区別します
+- **GPT 型**は前のトークンだけを見て続きを書き、**BERT 型**は前と後ろの両方を見て文章を分類します
+- **RNN** と違い、離れたトークンの情報を直接受け取れます。すべてのトークンを同時に計算できるので、学習も速くなります
 
 ## 参考文献
 
-- Vaswani et al., "Attention Is All You Need" (2017)
-- Devlin et al., "BERT: Pre-training of Deep Bidirectional Transformers" (2019)
-- Brown et al., "Language Models are Few-Shot Learners (GPT-3)" (2020)
-- Dosovitskiy et al., "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale" (2020)
-
-<AffiliateBanner site="ml_intro" />
+- Vaswani, A., et al. (2017). ["Attention Is All You Need."](https://arxiv.org/abs/1706.03762) *NeurIPS*.（Transformer）
+- Radford, A., et al. (2018). ["Improving Language Understanding by Generative Pre-Training."](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf) *OpenAI*.（GPT）
+- Devlin, J., et al. (2019). ["BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding."](https://arxiv.org/abs/1810.04805) *NAACL*.
+- Raffel, C., et al. (2020). ["Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer."](https://arxiv.org/abs/1910.10683) *JMLR*.（T5）
+- Dosovitskiy, A., et al. (2021). ["An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale."](https://arxiv.org/abs/2010.11929) *ICLR*.（Vision Transformer）
+- Geva, M., et al. (2021). ["Transformer Feed-Forward Layers Are Key-Value Memories."](https://arxiv.org/abs/2012.14913) *EMNLP*.（FFN の役割）
+- Elhage, N., et al. (2021). ["A Mathematical Framework for Transformer Circuits."](https://transformer-circuits.pub/2021/framework/index.html) *Transformer Circuits Thread*.（層を重ねる理由）
+- Touvron, H., et al. (2023). ["LLaMA: Open and Efficient Foundation Language Models."](https://arxiv.org/abs/2302.13971) *arXiv*.（Llama）
+- Radford, A., et al. (2023). ["Robust Speech Recognition via Large-Scale Weak Supervision."](https://arxiv.org/abs/2212.04356) *ICML*.（Whisper）
